@@ -1,0 +1,48 @@
+# Local environments and secrets
+.venv/
+.env
+.env.*
+!.env.example
+*.local.env
+.envrc
+.secrets/
+secrets/
+.aws/
+credentials.json
+secrets.json
+*.pem
+*.key
+
+# Python, test, and build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Generated models and local runtime output
+*.joblib
+*.pkl
+*.pickle
+*.onnx
+model.tar.gz
+/artifacts/
+/logs/
+/tmp/
+*.log
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Agent guide
+AGENTS.md

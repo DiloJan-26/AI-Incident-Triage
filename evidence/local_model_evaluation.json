@@ -1,0 +1,78 @@
+{
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "per_class_metrics": {
+    "Application": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "Database": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "Network": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    },
+    "Security": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 20.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      20,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      20,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      20,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      20
+    ]
+  ],
+  "class_labels": [
+    "Application",
+    "Database",
+    "Network",
+    "Security"
+  ],
+  "train_count": 320,
+  "evaluation_count": 80,
+  "dataset_sha256": "2aec76346ce7c8c9feaed936d9659e7ea536d576cdf747d9d8b3c35df0b2c5db",
+  "candidate_type": "logistic",
+  "registration_gate": {
+    "passed": true,
+    "accuracy_threshold": 0.85,
+    "macro_f1_threshold": 0.85
+  },
+  "dependency_versions": {
+    "scikit-learn": "1.4.2",
+    "numpy": "2.1.0",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.8.0"
+  }
+}

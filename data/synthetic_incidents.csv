@@ -1,0 +1,401 @@
+incident_id,text,category,scenario_id,split
+INC-0001,Audit records show privileged permissions granted outside the approved change window. The account previously had read-only access.,Security,unexpected-role,train
+INC-0002,The audit trail shows an unfamiliar device accessing a user account after an ordinary login. The identity provider marks the newer login as high risk.,Security,unfamiliar-signin,train
+INC-0003,An access audit flags a restricted folder after its permissions change to public sharing. The folder owner reports no approved sharing request.,Security,public-sharing,train
+INC-0004,The search handler throws an exception when the API receives a final-page request. Queries with results on a single page succeed.,Application,search-pagination,train
+INC-0005,Queries on the archive table fail because a migration omitted a required column. Queries on other tables work as expected.,Database,schema-migration,train
+INC-0006,Clients time out while resolving hostnames through the branch DNS forwarder. The upstream resolver never sees the requests.,Network,dns-forwarder,train
+INC-0007,Report downloads show an internal server error when the export worker processes an empty report. The failure started with a new export release.,Application,worker-crash,train
+INC-0008,Packet loss on the branch uplink interrupts calls between offices. The link shows intermittent CRC errors.,Network,wan-loss,train
+INC-0009,The identity provider flags multiple denied MFA requests for one account. The account owner rejected all prompts.,Security,mfa-alert,evaluation
+INC-0010,Workstations receive no DHCP lease when joining the office subnet. Existing DHCP leases continue to work.,Network,dhcp-exhaustion,evaluation
+INC-0011,An authentication alert groups repeated login failures for unrelated user accounts. The failures are spread across applications using the same identity provider.,Security,failed-signins,train
+INC-0012,An identity alert records successful account sign-ins from distant locations minutes apart. There is no approved travel entry for the account.,Security,unfamiliar-signin,train
+INC-0013,New clients cannot reach the gateway because the DHCP scope is exhausted. The scope has no free IP addresses.,Network,dhcp-exhaustion,evaluation
+INC-0014,The nightly table backup saturates disk throughput and delays queries. There is no increase in row lock duration.,Database,backup-contention,train
+INC-0015,Identity audit logs flag unexpected OAuth consent for broad mailbox permissions. The application is missing from the approved client catalog.,Security,unexpected-consent,train
+INC-0016,Concurrent inventory transactions deadlock while updating rows in opposite order. Failures cluster during simultaneous stock updates.,Database,deadlock,train
+INC-0017,Report downloads show an internal server error when the export worker processes an empty report. Retrying the request reproduces the same exception.,Application,worker-crash,train
+INC-0018,Remote VPN clients lose connectivity to one subnet after a route change. Return traffic uses a different gateway.,Network,vpn-routing,train
+INC-0019,Uploads across the site link stall when packets exceed the tunnel MTU. Small replies cross the tunnel normally.,Network,path-mtu,train
+INC-0020,The SQL engine rejects imported rows that reference missing parent records. Rows reference lookup values absent from the parent table.,Database,integrity-constraint,evaluation
+INC-0021,The branch resolver drops DNS queries for names outside the local zone. A second DNS resolver answers the same queries.,Network,dns-forwarder,train
+INC-0022,The search page shows an error when the response contains an empty pagination cursor. The stack trace points to pagination code.,Application,search-pagination,train
+INC-0023,The scheduling service throws an exception while reading a feature flag during startup. The previous release opens the scheduling page successfully.,Application,feature-config,train
+INC-0024,SQL queries slow during the scheduled backup as storage read latency rises. Query latency recovers when the backup completes.,Database,backup-contention,train
+INC-0025,Audit logs show a new access key created for a rarely used privileged account. The credential owner has no scheduled change.,Security,unexpected-key,train
+INC-0026,"An optical interface flaps, causing intermittent packet loss on the uplink. Interface errors rise before the link goes down.",Network,fiber-port,train
+INC-0027,The SQL connection pool reaches its limit and new queries wait for a session. The replica still accepts SQL connections.,Database,connection-pool,train
+INC-0028,The search handler throws an exception when the API receives a final-page request. The failure occurs just as the client requests the end of the result list.,Application,search-pagination,train
+INC-0029,SQL statements referencing the new archive column return an unknown-column error. The new column exists in the staging schema.,Database,schema-migration,train
+INC-0030,Audit logs show a new access key created for a rarely used privileged account. The rotation inventory does not include the new credential.,Security,unexpected-key,train
+INC-0031,"An optical interface flaps, causing intermittent packet loss on the uplink. The switch reports low receive power.",Network,fiber-port,train
+INC-0032,Reporting queries fail when sorting rows exhausts the SQL temporary volume. Short point queries still complete.,Database,temp-space,train
+INC-0033,Writes stop committing after the transaction log volume fills up. Log growth stalled during the batch load.,Database,transaction-log,train
+INC-0034,Identity audit logs show unusual failed sign-ins across many employee accounts. The affected users report no sign-in attempts.,Security,failed-signins,train
+INC-0035,The search page shows an error when the response contains an empty pagination cursor. Queries with results on a single page succeed.,Application,search-pagination,train
+INC-0036,The wireless link drops packets when devices move between warehouse aisles. Stationary scanners keep their connection.,Network,wireless-roaming,train
+INC-0037,The invoice download endpoint returns HTTP 404 because the latest release dropped its route mapping. The previous release lists the route correctly.,Application,route-mapping,train
+INC-0038,An identity alert records successful account sign-ins from distant locations minutes apart. A new session token appears in the audit trail.,Security,unfamiliar-signin,train
+INC-0039,An access audit flags a restricted folder after its permissions change to public sharing. The policy review detected the new anonymous access grant.,Security,public-sharing,train
+INC-0040,A large SQL join spills to disk and runs out of temporary table space. The query plan shows a disk-based sort.,Database,temp-space,train
+INC-0041,The dashboard page goes blank when a new frontend component fails during rendering. Opening other pages in the same browser works.,Application,rendering-regression,train
+INC-0042,Uploads across the site link stall when packets exceed the tunnel MTU. The next hop does not return fragmentation feedback.,Network,path-mtu,train
+INC-0043,Workers cannot obtain a connection because transaction sessions are never returned to the pool. Pool counters show all sessions checked out.,Database,connection-pool,train
+INC-0044,The report service worker exits with an unhandled exception while generating a PDF. Reports with content still generate successfully.,Application,worker-crash,train
+INC-0045,SQL statements referencing the new archive column return an unknown-column error. Queries on other tables work as expected.,Database,schema-migration,train
+INC-0046,Identity audit logs flag unexpected OAuth consent for broad mailbox permissions. The user does not recognize the client name.,Security,unexpected-consent,train
+INC-0047,A user account grants mailbox access to an unapproved OAuth client. The client requested persistent access.,Security,unexpected-consent,train
+INC-0048,Queries on the archive table fail because a migration omitted a required column. The affected queries fail before scanning any rows.,Database,schema-migration,train
+INC-0049,The VPN tunnel stays up while packets to a remote subnet are dropped. New client sessions show the same routing failure.,Network,vpn-routing,train
+INC-0050,The wireless link drops packets when devices move between warehouse aisles. Wired clients on the same subnet stay connected.,Network,wireless-roaming,train
+INC-0051,An identity alert records successful account sign-ins from distant locations minutes apart. The second device is not enrolled.,Security,unfamiliar-signin,train
+INC-0052,Endpoint protection flags a suspicious executable launched after a document was opened. The process launched from a temporary folder.,Security,endpoint-alert,train
+INC-0053,Remote VPN clients lose connectivity to one subnet after a route change. New client sessions show the same routing failure.,Network,vpn-routing,train
+INC-0054,Writes stop committing after the transaction log volume fills up. Insert errors report a full log volume.,Database,transaction-log,train
+INC-0055,The invoice download endpoint returns HTTP 404 because the latest release dropped its route mapping. The error appears before the download handler runs.,Application,route-mapping,train
+INC-0056,Audit logs show an account exporting an unusual volume of restricted files. The audit log records an unfamiliar client for the downloads.,Security,unapproved-export,train
+INC-0057,SQL queries against the orders table slow down after an index change. Rows scanned per query increased sharply.,Database,index-regression,evaluation
+INC-0058,A browser exception prevents the dashboard from rendering the summary panel. The API returns a successful response.,Application,rendering-regression,train
+INC-0059,A VLAN stops reaching its gateway after the switches renegotiate the trunk. The switch reports an unexpected trunk configuration.,Network,switch-trunk,train
+INC-0060,The query planner switches from an index lookup to a full table scan. The slowdown affects filters on one column.,Database,index-regression,evaluation
+INC-0061,New clients cannot reach the gateway because the DHCP scope is exhausted. Clients fall back to link-local addresses.,Network,dhcp-exhaustion,evaluation
+INC-0062,The SQL connection pool reaches its limit and new queries wait for a session. Idle SQL sessions accumulate after each batch.,Database,connection-pool,train
+INC-0063,The identity provider flags multiple denied MFA requests for one account. The prompts arrived within a few minutes.,Security,mfa-alert,evaluation
+INC-0064,Handheld scanners lose connectivity while roaming between wireless access points. Wired clients on the same subnet stay connected.,Network,wireless-roaming,train
+INC-0065,The edge router repeatedly withdraws the route to an office subnet. The affected prefix disappears for seconds at a time.,Network,route-flap,train
+INC-0066,The profile API rejects valid update requests after a release changed the validation schema. The service log records a validation exception.,Application,profile-validation,train
+INC-0067,The gateway ARP table alternates between two MAC addresses for one host. Other hosts on the subnet remain reachable.,Network,address-conflict,evaluation
+INC-0068,A VLAN stops reaching its gateway after the switches renegotiate the trunk. The VLAN is missing from the allowed list.,Network,switch-trunk,train
+INC-0069,The profile form shows an error when it submits valid fields to the update handler. Requests from the previous client version still succeed.,Application,profile-validation,train
+INC-0070,The scheduling service throws an exception while reading a feature flag during startup. The failure occurs only where the feature is enabled.,Application,feature-config,train
+INC-0071,The edge router repeatedly withdraws the route to an office subnet. Traceroute alternates between two uplinks.,Network,route-flap,train
+INC-0072,Handheld scanners lose connectivity while roaming between wireless access points. Roaming failures coincide with poor signal strength.,Network,wireless-roaming,train
+INC-0073,The document upload endpoint throws an exception when parsing a valid file with a long filename. The stack trace points to multipart parsing.,Application,upload-parser,evaluation
+INC-0074,The SQL engine rejects imported rows that reference missing parent records. The error names the constraint on the child table.,Database,integrity-constraint,evaluation
+INC-0075,Updates to the invoice table time out while waiting for an open transaction. The lock holder belongs to an overnight import.,Database,write-lock,train
+INC-0076,The VPN tunnel stays up while packets to a remote subnet are dropped. Traceroute stops at the VPN gateway.,Network,vpn-routing,train
+INC-0077,Large packets are dropped on the tunnel path while smaller pings succeed. The next hop does not return fragmentation feedback.,Network,path-mtu,train
+INC-0078,The search page shows an error when the response contains an empty pagination cursor. Sorting the first page works normally.,Application,search-pagination,train
+INC-0079,An account alert flags an unexpected mail forwarding permission granted overnight. A new device appears in the preceding sign-in events.,Security,mail-rule,evaluation
+INC-0080,An access audit flags a restricted folder after its permissions change to public sharing. The access policy previously required named accounts.,Security,public-sharing,train
+INC-0081,The audit trail shows an unfamiliar device accessing a user account after an ordinary login. The second device is not enrolled.,Security,unfamiliar-signin,train
+INC-0082,Uploads across the site link stall when packets exceed the tunnel MTU. Only flows carrying larger frames show retransmissions.,Network,path-mtu,train
+INC-0083,A large SQL join spills to disk and runs out of temporary table space. Only wide date ranges trigger the failed sort.,Database,temp-space,train
+INC-0084,A document store alert reports anonymous access enabled for a folder with restricted records. The policy review detected the new anonymous access grant.,Security,public-sharing,train
+INC-0085,Packet loss on the branch uplink interrupts calls between offices. Local calls remain clear.,Network,wan-loss,train
+INC-0086,The edge router repeatedly withdraws the route to an office subnet. The neighboring router resets its routing session.,Network,route-flap,train
+INC-0087,The audit trail shows an unfamiliar device accessing a user account after an ordinary login. The user confirms only the first sign-in.,Security,unfamiliar-signin,train
+INC-0088,Endpoint protection flags a suspicious executable launched after a document was opened. The user does not recognize the attachment.,Security,endpoint-alert,train
+INC-0089,An access audit flags a restricted folder after its permissions change to public sharing. The exposure is limited to one shared folder.,Security,public-sharing,train
+INC-0090,Routes to the secondary site flap and interrupt intersite connectivity. Local gateway traffic stays stable.,Network,route-flap,train
+INC-0091,The checkout page returns HTTP 500 when the handler receives an empty delivery option. The same request fails in a browser and an API client.,Application,checkout-crash,evaluation
+INC-0092,The gateway ARP table alternates between two MAC addresses for one host. Packet captures show conflicting ARP replies.,Network,address-conflict,evaluation
+INC-0093,The branch resolver drops DNS queries for names outside the local zone. Cached DNS replies arrive normally.,Network,dns-forwarder,train
+INC-0094,The gateway ARP table alternates between two MAC addresses for one host. The switch sees both clients on different ports.,Network,address-conflict,evaluation
+INC-0095,A missing feature setting causes the new scheduling page to return an internal server error. Other pages continue to respond.,Application,feature-config,train
+INC-0096,Identity audit logs show unusual failed sign-ins across many employee accounts. Failures share a source absent from recent login history.,Security,failed-signins,train
+INC-0097,Updates to the invoice table time out while waiting for an open transaction. The oldest transaction is idle between statements.,Database,write-lock,train
+INC-0098,The edge router repeatedly withdraws the route to an office subnet. Local gateway traffic stays stable.,Network,route-flap,train
+INC-0099,Two devices claim the same IP address and clients intermittently lose connectivity. Packet captures show conflicting ARP replies.,Network,address-conflict,evaluation
+INC-0100,Large packets are dropped on the tunnel path while smaller pings succeed. Connectivity drops only for traffic near the interface MTU.,Network,path-mtu,train
+INC-0101,SQL queries against the orders table slow down after an index change. The query plan shows a sequential scan.,Database,index-regression,evaluation
+INC-0102,An identity alert flags a service account credential created outside the approved rotation window. The rotation inventory does not include the new credential.,Security,unexpected-key,train
+INC-0103,Remote VPN clients lose connectivity to one subnet after a route change. The routing table still points to the retired uplink.,Network,vpn-routing,train
+INC-0104,Concurrent inventory transactions deadlock while updating rows in opposite order. Both statements hold locks on different rows.,Database,deadlock,train
+INC-0105,The identity provider flags multiple denied MFA requests for one account. A previously unseen device is listed in the audit records.,Security,mfa-alert,evaluation
+INC-0106,The SQL engine rolls back one inventory transaction after detecting a lock cycle. Both statements hold locks on different rows.,Database,deadlock,train
+INC-0107,A user reports repeated verification prompts for account sign-ins they did not initiate. The prompts arrived within a few minutes.,Security,mfa-alert,evaluation
+INC-0108,A large SQL join spills to disk and runs out of temporary table space. Transaction log capacity remains steady.,Database,temp-space,train
+INC-0109,Audit records show privileged permissions granted outside the approved change window. The audit entry names an unrecognized operator account.,Security,unexpected-role,train
+INC-0110,The query planner switches from an index lookup to a full table scan. The query plan shows a sequential scan.,Database,index-regression,evaluation
+INC-0111,Two devices claim the same IP address and clients intermittently lose connectivity. The DHCP lease overlaps a static IP assignment.,Network,address-conflict,evaluation
+INC-0112,"An optical interface flaps, causing intermittent packet loss on the uplink. Both switches record loss of signal on the fiber.",Network,fiber-port,train
+INC-0113,Reporting queries fail when sorting rows exhausts the SQL temporary volume. Transaction log capacity remains steady.,Database,temp-space,train
+INC-0114,A browser exception prevents the dashboard from rendering the summary panel. The unhandled exception appears after the dashboard loads.,Application,rendering-regression,train
+INC-0115,SQL queries slow during the scheduled backup as storage read latency rises. The replica handles the same queries at normal latency.,Database,backup-contention,train
+INC-0116,A missing feature setting causes the new scheduling page to return an internal server error. The configuration error appears before the service handles its first request.,Application,feature-config,train
+INC-0117,A long-running SQL transaction locks invoice rows and blocks other writes. Read-only queries still finish.,Database,write-lock,train
+INC-0118,The SQL engine rolls back one inventory transaction after detecting a lock cycle. Failures cluster during simultaneous stock updates.,Database,deadlock,train
+INC-0119,The SQL engine rolls back one inventory transaction after detecting a lock cycle. The deadlock report lists two update statements.,Database,deadlock,train
+INC-0120,The audit trail shows an unfamiliar device accessing a user account after an ordinary login. A new session token appears in the audit trail.,Security,unfamiliar-signin,train
+INC-0121,A user account grants mailbox access to an unapproved OAuth client. The user does not recognize the client name.,Security,unexpected-consent,train
+INC-0122,Endpoint protection flags a suspicious executable launched after a document was opened. The executable was quarantined by the endpoint agent.,Security,endpoint-alert,train
+INC-0123,The branch resolver drops DNS queries for names outside the local zone. The upstream resolver never sees the requests.,Network,dns-forwarder,train
+INC-0124,An import transaction rolls back after a foreign key constraint fails. The rejected batch writes zero rows.,Database,integrity-constraint,evaluation
+INC-0125,An authentication alert groups repeated login failures for unrelated user accounts. The activity continues after business hours.,Security,failed-signins,train
+INC-0126,SQL statements referencing the new archive column return an unknown-column error. The affected queries fail before scanning any rows.,Database,schema-migration,train
+INC-0127,The SQL engine rejects inserts when it cannot extend its transaction log. Insert errors report a full log volume.,Database,transaction-log,train
+INC-0128,SQL queries against the orders table slow down after an index change. Disk reads climb for order history queries.,Database,index-regression,evaluation
+INC-0129,Report downloads show an internal server error when the export worker processes an empty report. The job fails before writing the output file.,Application,worker-crash,train
+INC-0130,Concurrent inventory transactions deadlock while updating rows in opposite order. Retrying the rolled-back transaction often succeeds.,Database,deadlock,train
+INC-0131,Audit records show privileged permissions granted outside the approved change window. Several permission checks now succeed for the service account.,Security,unexpected-role,train
+INC-0132,A large SQL join spills to disk and runs out of temporary table space. Short point queries still complete.,Database,temp-space,train
+INC-0133,The scheduling service throws an exception while reading a feature flag during startup. The stack trace names a missing setting.,Application,feature-config,train
+INC-0134,An API response stays stale after a cart update succeeds in the latest service release. The page catches up when the cached response expires.,Application,cart-cache,train
+INC-0135,Packet loss on the branch uplink interrupts calls between offices. Ping loss starts at the provider hop.,Network,wan-loss,train
+INC-0136,The audit trail shows an unfamiliar device accessing a user account after an ordinary login. There is no approved travel entry for the account.,Security,unfamiliar-signin,train
+INC-0137,Read queries return stale rows because the replica is behind the primary. A large batch update precedes the replay backlog.,Database,replica-delay,train
+INC-0138,WAN latency spikes and packet drops affect traffic leaving the branch. The circuit drops packets during uploads.,Network,wan-loss,train
+INC-0139,A missing feature setting causes the new scheduling page to return an internal server error. The failure occurs only where the feature is enabled.,Application,feature-config,train
+INC-0140,The SQL read replica cannot replay transactions as quickly as they arrive. A large batch update precedes the replay backlog.,Database,replica-delay,train
+INC-0141,Mailbox audit logs show a new forwarding rule sending copies to an unapproved destination. A new device appears in the preceding sign-in events.,Security,mail-rule,evaluation
+INC-0142,A document store alert reports anonymous access enabled for a folder with restricted records. The exposure is limited to one shared folder.,Security,public-sharing,train
+INC-0143,SQL statements referencing the new archive column return an unknown-column error. The migration history table shows a missing revision.,Database,schema-migration,train
+INC-0144,The scheduling service throws an exception while reading a feature flag during startup. Other pages continue to respond.,Application,feature-config,train
+INC-0145,Read queries return stale rows because the replica is behind the primary. Read queries on the primary return the latest values.,Database,replica-delay,train
+INC-0146,A browser exception prevents the dashboard from rendering the summary panel. Opening other pages in the same browser works.,Application,rendering-regression,train
+INC-0147,Concurrent inventory transactions deadlock while updating rows in opposite order. The deadlock report lists two update statements.,Database,deadlock,train
+INC-0148,Report downloads show an internal server error when the export worker processes an empty report. Reports with content still generate successfully.,Application,worker-crash,train
+INC-0149,A user account grants mailbox access to an unapproved OAuth client. The consent event follows an unusual sign-in.,Security,unexpected-consent,train
+INC-0150,A VLAN stops reaching its gateway after the switches renegotiate the trunk. ARP requests never reach the router.,Network,switch-trunk,train
+INC-0151,An identity audit alert flags an unexpected admin role assignment to a service account. The account previously had read-only access.,Security,unexpected-role,train
+INC-0152,A long-running SQL transaction locks invoice rows and blocks other writes. Lock waits rise without a corresponding CPU spike.,Database,write-lock,train
+INC-0153,A workstation generates a malware alert for an unsigned process started by a document viewer. The process launched from a temporary folder.,Security,endpoint-alert,train
+INC-0154,A VLAN stops reaching its gateway after the switches renegotiate the trunk. The native VLAN remains reachable.,Network,switch-trunk,train
+INC-0155,The invoice page loads but its download request never reaches the service handler. The frontend still sends the path used by the previous release.,Application,route-mapping,train
+INC-0156,A missing feature setting causes the new scheduling page to return an internal server error. The stack trace names a missing setting.,Application,feature-config,train
+INC-0157,Updates to the invoice table time out while waiting for an open transaction. Read-only queries still finish.,Database,write-lock,train
+INC-0158,An identity audit alert flags an unexpected admin role assignment to a service account. The audit entry names an unrecognized operator account.,Security,unexpected-role,train
+INC-0159,Two devices claim the same IP address and clients intermittently lose connectivity. The affected IP alternates between responding and timing out.,Network,address-conflict,evaluation
+INC-0160,The cart page shows an outdated item count because the update handler leaves a cached response in place. The update request succeeds without a server error.,Application,cart-cache,train
+INC-0161,The report service worker exits with an unhandled exception while generating a PDF. The job fails before writing the output file.,Application,worker-crash,train
+INC-0162,An identity alert flags a service account credential created outside the approved rotation window. The account has access to a restricted workspace.,Security,unexpected-key,train
+INC-0163,Workstations receive no DHCP lease when joining the office subnet. The scope has no free IP addresses.,Network,dhcp-exhaustion,evaluation
+INC-0164,A long-running SQL transaction locks invoice rows and blocks other writes. The oldest transaction is idle between statements.,Database,write-lock,train
+INC-0165,The checkout page returns HTTP 500 when the handler receives an empty delivery option. The handler fails before calling the payment service.,Application,checkout-crash,evaluation
+INC-0166,Routes to the secondary site flap and interrupt intersite connectivity. Traffic loss coincides with changes to the routing table.,Network,route-flap,train
+INC-0167,The scheduling service throws an exception while reading a feature flag during startup. The configuration error appears before the service handles its first request.,Application,feature-config,train
+INC-0168,The SQL engine rejects inserts when it cannot extend its transaction log. The data volume still has free space.,Database,transaction-log,train
+INC-0169,The SQL engine rejects inserts when it cannot extend its transaction log. An open transaction prevents log reuse.,Database,transaction-log,train
+INC-0170,The profile API rejects valid update requests after a release changed the validation schema. Requests from the previous client version still succeed.,Application,profile-validation,train
+INC-0171,An identity audit alert flags an unexpected admin role assignment to a service account. There is no change record for the elevated role.,Security,unexpected-role,train
+INC-0172,The invoice download endpoint returns HTTP 404 because the latest release dropped its route mapping. The route is absent from the generated API schema.,Application,route-mapping,train
+INC-0173,Identity audit logs flag unexpected OAuth consent for broad mailbox permissions. The consent event follows an unusual sign-in.,Security,unexpected-consent,train
+INC-0174,Identity audit logs show unusual failed sign-ins across many employee accounts. Most attempts stop before the verification prompt.,Security,failed-signins,train
+INC-0175,The checkout page returns HTTP 500 when the handler receives an empty delivery option. The stack trace points to the request handler.,Application,checkout-crash,evaluation
+INC-0176,Routes to the secondary site flap and interrupt intersite connectivity. The neighboring router resets its routing session.,Network,route-flap,train
+INC-0177,The SQL connection pool reaches its limit and new queries wait for a session. Queries succeed when run over an existing connection.,Database,connection-pool,train
+INC-0178,Audit logs show a new access key created for a rarely used privileged account. The account has access to a restricted workspace.,Security,unexpected-key,train
+INC-0179,The fiber uplink loses carrier and disconnects the adjoining switch. Both switches record loss of signal on the fiber.,Network,fiber-port,train
+INC-0180,The branch resolver drops DNS queries for names outside the local zone. Packet captures show repeated UDP queries.,Network,dns-forwarder,train
+INC-0181,Identity audit logs flag unexpected OAuth consent for broad mailbox permissions. The client requested persistent access.,Security,unexpected-consent,train
+INC-0182,The document upload endpoint throws an exception when parsing a valid file with a long filename. The issue starts after the upload service release.,Application,upload-parser,evaluation
+INC-0183,The search handler throws an exception when the API receives a final-page request. Sorting the first page works normally.,Application,search-pagination,train
+INC-0184,The checkout service throws an exception when a cart has no shipping selection. The error first appeared in the latest release.,Application,checkout-crash,evaluation
+INC-0185,The invoice page loads but its download request never reaches the service handler. The previous release lists the route correctly.,Application,route-mapping,train
+INC-0186,WAN latency spikes and packet drops affect traffic leaving the branch. Backup routing restores site connectivity.,Network,wan-loss,train
+INC-0187,The identity provider flags multiple denied MFA requests for one account. Identity logs show attempts outside the normal sign-in window.,Security,mfa-alert,evaluation
+INC-0188,A document store alert reports anonymous access enabled for a folder with restricted records. The access policy previously required named accounts.,Security,public-sharing,train
+INC-0189,A user reports repeated verification prompts for account sign-ins they did not initiate. No authorized session was created during the alert window.,Security,mfa-alert,evaluation
+INC-0190,An identity alert flags a service account credential created outside the approved rotation window. The access audit records an unfamiliar client.,Security,unexpected-key,train
+INC-0191,Writes stop committing after the transaction log volume fills up. An open transaction prevents log reuse.,Database,transaction-log,train
+INC-0192,An account alert flags an unexpected mail forwarding permission granted overnight. The rule applies to all incoming mail.,Security,mail-rule,evaluation
+INC-0193,An account alert flags an unexpected mail forwarding permission granted overnight. The destination is absent from the approved directory.,Security,mail-rule,evaluation
+INC-0194,"An optical interface flaps, causing intermittent packet loss on the uplink. Ports on the same switch still exchange traffic.",Network,fiber-port,train
+INC-0195,The profile API rejects valid update requests after a release changed the validation schema. The failure only affects users editing existing profiles.,Application,profile-validation,train
+INC-0196,Mailbox audit logs show a new forwarding rule sending copies to an unapproved destination. The destination is absent from the approved directory.,Security,mail-rule,evaluation
+INC-0197,An API response stays stale after a cart update succeeds in the latest service release. The update request succeeds without a server error.,Application,cart-cache,train
+INC-0198,The VPN tunnel stays up while packets to a remote subnet are dropped. Other subnets are reachable through the tunnel.,Network,vpn-routing,train
+INC-0199,The SQL read replica cannot replay transactions as quickly as they arrive. Writes commit on the primary.,Database,replica-delay,train
+INC-0200,The SQL connection pool reaches its limit and new queries wait for a session. Connection checkout times out before a statement runs.,Database,connection-pool,train
+INC-0201,Audit logs show a new access key created for a rarely used privileged account. The access audit records an unfamiliar client.,Security,unexpected-key,train
+INC-0202,The gateway ARP table alternates between two MAC addresses for one host. The affected IP alternates between responding and timing out.,Network,address-conflict,evaluation
+INC-0203,The profile form shows an error when it submits valid fields to the update handler. The service log records a validation exception.,Application,profile-validation,train
+INC-0204,Reporting queries fail when sorting rows exhausts the SQL temporary volume. The temporary volume fills only during reports.,Database,temp-space,train
+INC-0205,A long-running SQL transaction locks invoice rows and blocks other writes. The waiting SQL sessions all target one table.,Database,write-lock,train
+INC-0206,The cart page shows an outdated item count because the update handler leaves a cached response in place. A fresh cart displays the correct item count.,Application,cart-cache,train
+INC-0207,SQL queries slow during the scheduled backup as storage read latency rises. The storage queue grows while backup pages are copied.,Database,backup-contention,train
+INC-0208,A missing feature setting causes the new scheduling page to return an internal server error. The previous release opens the scheduling page successfully.,Application,feature-config,train
+INC-0209,The report service worker exits with an unhandled exception while generating a PDF. Retrying the request reproduces the same exception.,Application,worker-crash,train
+INC-0210,The upload form reports a server error when the request handler parses certain filenames. Shorter names succeed with the same file contents.,Application,upload-parser,evaluation
+INC-0211,The receipt page fails with a formatting exception after the service generates the order summary. The error points to response generation.,Application,receipt-format,train
+INC-0212,Audit logs show an account exporting an unusual volume of restricted files. The account owner reports no planned export.,Security,unapproved-export,train
+INC-0213,A user reports repeated verification prompts for account sign-ins they did not initiate. Identity logs show attempts outside the normal sign-in window.,Security,mfa-alert,evaluation
+INC-0214,The checkout service throws an exception when a cart has no shipping selection. Carts with a delivery option still submit successfully.,Application,checkout-crash,evaluation
+INC-0215,SQL statements referencing the new archive column return an unknown-column error. Schema versions differ across instances.,Database,schema-migration,train
+INC-0216,Audit logs show an account exporting an unusual volume of restricted files. The export falls outside the approved retention job.,Security,unapproved-export,train
+INC-0217,The edge router repeatedly withdraws the route to an office subnet. Traffic loss coincides with changes to the routing table.,Network,route-flap,train
+INC-0218,New clients cannot reach the gateway because the DHCP scope is exhausted. Discover packets reach the DHCP server without a reply.,Network,dhcp-exhaustion,evaluation
+INC-0219,Writes stop committing after the transaction log volume fills up. Read queries continue to return existing rows.,Database,transaction-log,train
+INC-0220,SQL queries against the orders table slow down after an index change. Writes and commits remain within target latency.,Database,index-regression,evaluation
+INC-0221,The SQL engine rolls back one inventory transaction after detecting a lock cycle. Retrying the rolled-back transaction often succeeds.,Database,deadlock,train
+INC-0222,The identity provider flags multiple denied MFA requests for one account. No authorized session was created during the alert window.,Security,mfa-alert,evaluation
+INC-0223,The receipt API returns an error when the response serializer encounters a missing currency format. The failure repeats with the same locale in a fresh browser.,Application,receipt-format,train
+INC-0224,An import transaction rolls back after a foreign key constraint fails. Unrelated writes continue to commit.,Database,integrity-constraint,evaluation
+INC-0225,A browser exception prevents the dashboard from rendering the summary panel. Only the latest frontend release shows the error.,Application,rendering-regression,train
+INC-0226,The receipt API returns an error when the response serializer encounters a missing currency format. The latest release added locale-specific formatting.,Application,receipt-format,train
+INC-0227,WAN latency spikes and packet drops affect traffic leaving the branch. Ping loss starts at the provider hop.,Network,wan-loss,train
+INC-0228,An authentication alert groups repeated login failures for unrelated user accounts. Most attempts stop before the verification prompt.,Security,failed-signins,train
+INC-0229,SQL queries against the orders table slow down after an index change. The slowdown affects filters on one column.,Database,index-regression,evaluation
+INC-0230,The nightly table backup saturates disk throughput and delays queries. The storage queue grows while backup pages are copied.,Database,backup-contention,train
+INC-0231,Switch ports on the replacement uplink drop tagged VLAN traffic. The VLAN is missing from the allowed list.,Network,switch-trunk,train
+INC-0232,Switch ports on the replacement uplink drop tagged VLAN traffic. The native VLAN remains reachable.,Network,switch-trunk,train
+INC-0233,The SQL engine rejects inserts when it cannot extend its transaction log. Read queries continue to return existing rows.,Database,transaction-log,train
+INC-0234,An identity alert records successful account sign-ins from distant locations minutes apart. The user confirms only the first sign-in.,Security,unfamiliar-signin,train
+INC-0235,Audit logs show an account exporting an unusual volume of restricted files. The account usually opens only a few files per day.,Security,unapproved-export,train
+INC-0236,Packet loss on the branch uplink interrupts calls between offices. The circuit drops packets during uploads.,Network,wan-loss,train
+INC-0237,Routes to the secondary site flap and interrupt intersite connectivity. Traceroute alternates between two uplinks.,Network,route-flap,train
+INC-0238,A data protection alert flags mass downloads by an account with recent permission changes. The files came from multiple restricted folders.,Security,unapproved-export,train
+INC-0239,An authentication alert groups repeated login failures for unrelated user accounts. Failures share a source absent from recent login history.,Security,failed-signins,train
+INC-0240,An identity audit alert flags an unexpected admin role assignment to a service account. Several permission checks now succeed for the service account.,Security,unexpected-role,train
+INC-0241,A user account grants mailbox access to an unapproved OAuth client. The grant is visible in the account audit history.,Security,unexpected-consent,train
+INC-0242,Two devices claim the same IP address and clients intermittently lose connectivity. Other hosts on the subnet remain reachable.,Network,address-conflict,evaluation
+INC-0243,A workstation generates a malware alert for an unsigned process started by a document viewer. Other workstations have not generated the same alert.,Security,endpoint-alert,train
+INC-0244,The receipt API returns an error when the response serializer encounters a missing currency format. The error points to response generation.,Application,receipt-format,train
+INC-0245,Clients time out while resolving hostnames through the branch DNS forwarder. A second DNS resolver answers the same queries.,Network,dns-forwarder,train
+INC-0246,The dashboard page goes blank when a new frontend component fails during rendering. The unhandled exception appears after the dashboard loads.,Application,rendering-regression,train
+INC-0247,The checkout service throws an exception when a cart has no shipping selection. The stack trace points to the request handler.,Application,checkout-crash,evaluation
+INC-0248,Queries on the archive table fail because a migration omitted a required column. The new column exists in the staging schema.,Database,schema-migration,train
+INC-0249,Clients time out while resolving hostnames through the branch DNS forwarder. Direct IP connections still work.,Network,dns-forwarder,train
+INC-0250,The invoice download endpoint returns HTTP 404 because the latest release dropped its route mapping. The frontend still sends the path used by the previous release.,Application,route-mapping,train
+INC-0251,An API response stays stale after a cart update succeeds in the latest service release. The error affects the cart summary but not the checkout total.,Application,cart-cache,train
+INC-0252,The dashboard page goes blank when a new frontend component fails during rendering. Only the latest frontend release shows the error.,Application,rendering-regression,train
+INC-0253,An import transaction rolls back after a foreign key constraint fails. Validation finds the same missing parent records in the import file.,Database,integrity-constraint,evaluation
+INC-0254,An identity alert records successful account sign-ins from distant locations minutes apart. The identity provider marks the newer login as high risk.,Security,unfamiliar-signin,train
+INC-0255,The dashboard page goes blank when a new frontend component fails during rendering. The error points to a missing property in the page component.,Application,rendering-regression,train
+INC-0256,The fiber uplink loses carrier and disconnects the adjoining switch. The standby uplink carries traffic after each link drop.,Network,fiber-port,train
+INC-0257,The SQL engine rejects imported rows that reference missing parent records. Unrelated writes continue to commit.,Database,integrity-constraint,evaluation
+INC-0258,The profile form shows an error when it submits valid fields to the update handler. The failure only affects users editing existing profiles.,Application,profile-validation,train
+INC-0259,The invoice page loads but its download request never reaches the service handler. The error appears before the download handler runs.,Application,route-mapping,train
+INC-0260,A user reports repeated verification prompts for account sign-ins they did not initiate. A previously unseen device is listed in the audit records.,Security,mfa-alert,evaluation
+INC-0261,Queries on the archive table fail because a migration omitted a required column. The migration history table shows a missing revision.,Database,schema-migration,train
+INC-0262,Handheld scanners lose connectivity while roaming between wireless access points. Stationary scanners keep their connection.,Network,wireless-roaming,train
+INC-0263,A data protection alert flags mass downloads by an account with recent permission changes. The account owner reports no planned export.,Security,unapproved-export,train
+INC-0264,Two devices claim the same IP address and clients intermittently lose connectivity. The switch sees both clients on different ports.,Network,address-conflict,evaluation
+INC-0265,A data protection alert flags mass downloads by an account with recent permission changes. The account usually opens only a few files per day.,Security,unapproved-export,train
+INC-0266,An identity alert flags a service account credential created outside the approved rotation window. The credential owner has no scheduled change.,Security,unexpected-key,train
+INC-0267,Clients time out while resolving hostnames through the branch DNS forwarder. Cached DNS replies arrive normally.,Network,dns-forwarder,train
+INC-0268,The upload form reports a server error when the request handler parses certain filenames. The file size limit is not reached.,Application,upload-parser,evaluation
+INC-0269,The fiber uplink loses carrier and disconnects the adjoining switch. The switch reports low receive power.,Network,fiber-port,train
+INC-0270,A user account grants mailbox access to an unapproved OAuth client. The application is missing from the approved client catalog.,Security,unexpected-consent,train
+INC-0271,The receipt API returns an error when the response serializer encounters a missing currency format. The order itself is saved successfully.,Application,receipt-format,train
+INC-0272,The wireless link drops packets when devices move between warehouse aisles. Devices remain associated with a distant access point.,Network,wireless-roaming,train
+INC-0273,The cart page shows an outdated item count because the update handler leaves a cached response in place. The service logs record the changed quantity.,Application,cart-cache,train
+INC-0274,The document upload endpoint throws an exception when parsing a valid file with a long filename. Shorter names succeed with the same file contents.,Application,upload-parser,evaluation
+INC-0275,The receipt page fails with a formatting exception after the service generates the order summary. The order itself is saved successfully.,Application,receipt-format,train
+INC-0276,The wireless link drops packets when devices move between warehouse aisles. Roaming failures coincide with poor signal strength.,Network,wireless-roaming,train
+INC-0277,The branch resolver drops DNS queries for names outside the local zone. Direct IP connections still work.,Network,dns-forwarder,train
+INC-0278,The query planner switches from an index lookup to a full table scan. Disk reads climb for order history queries.,Database,index-regression,evaluation
+INC-0279,Mailbox audit logs show a new forwarding rule sending copies to an unapproved destination. The mailbox owner did not request forwarding.,Security,mail-rule,evaluation
+INC-0280,A workstation generates a malware alert for an unsigned process started by a document viewer. Endpoint logs record the parent process and quarantine action.,Security,endpoint-alert,train
+INC-0281,An import transaction rolls back after a foreign key constraint fails. Rows reference lookup values absent from the parent table.,Database,integrity-constraint,evaluation
+INC-0282,An import transaction rolls back after a foreign key constraint fails. The error names the constraint on the child table.,Database,integrity-constraint,evaluation
+INC-0283,The VPN tunnel stays up while packets to a remote subnet are dropped. The routing table still points to the retired uplink.,Network,vpn-routing,train
+INC-0284,The cart page shows an outdated item count because the update handler leaves a cached response in place. The error affects the cart summary but not the checkout total.,Application,cart-cache,train
+INC-0285,An API response stays stale after a cart update succeeds in the latest service release. A fresh cart displays the correct item count.,Application,cart-cache,train
+INC-0286,Uploads across the site link stall when packets exceed the tunnel MTU. The physical links report no outages.,Network,path-mtu,train
+INC-0287,The wireless link drops packets when devices move between warehouse aisles. Wi-Fi retransmissions increase near aisle ends.,Network,wireless-roaming,train
+INC-0288,Switch ports on the replacement uplink drop tagged VLAN traffic. The switch reports an unexpected trunk configuration.,Network,switch-trunk,train
+INC-0289,Workstations receive no DHCP lease when joining the office subnet. Clients fall back to link-local addresses.,Network,dhcp-exhaustion,evaluation
+INC-0290,Audit logs show an account exporting an unusual volume of restricted files. The files came from multiple restricted folders.,Security,unapproved-export,train
+INC-0291,A user reports repeated verification prompts for account sign-ins they did not initiate. The account owner rejected all prompts.,Security,mfa-alert,evaluation
+INC-0292,Large packets are dropped on the tunnel path while smaller pings succeed. Small replies cross the tunnel normally.,Network,path-mtu,train
+INC-0293,The profile form shows an error when it submits valid fields to the update handler. The page loads normally before the form is submitted.,Application,profile-validation,train
+INC-0294,The receipt API returns an error when the response serializer encounters a missing currency format. Orders in the default locale render normally.,Application,receipt-format,train
+INC-0295,Identity audit logs show unusual failed sign-ins across many employee accounts. The failures are spread across applications using the same identity provider.,Security,failed-signins,train
+INC-0296,Audit records show privileged permissions granted outside the approved change window. The grant affects an account shared by scheduled jobs.,Security,unexpected-role,train
+INC-0297,The SQL connection pool reaches its limit and new queries wait for a session. Pool counters show all sessions checked out.,Database,connection-pool,train
+INC-0298,An account alert flags an unexpected mail forwarding permission granted overnight. The mailbox owner did not request forwarding.,Security,mail-rule,evaluation
+INC-0299,The invoice page loads but its download request never reaches the service handler. The route is absent from the generated API schema.,Application,route-mapping,train
+INC-0300,The query planner switches from an index lookup to a full table scan. Writes and commits remain within target latency.,Database,index-regression,evaluation
+INC-0301,Large packets are dropped on the tunnel path while smaller pings succeed. Only flows carrying larger frames show retransmissions.,Network,path-mtu,train
+INC-0302,The report service worker exits with an unhandled exception while generating a PDF. The stack trace points to the footer renderer.,Application,worker-crash,train
+INC-0303,Large packets are dropped on the tunnel path while smaller pings succeed. The physical links report no outages.,Network,path-mtu,train
+INC-0304,Endpoint protection flags a suspicious executable launched after a document was opened. Endpoint logs record the parent process and quarantine action.,Security,endpoint-alert,train
+INC-0305,Identity audit logs show unusual failed sign-ins across many employee accounts. The activity continues after business hours.,Security,failed-signins,train
+INC-0306,A data protection alert flags mass downloads by an account with recent permission changes. The export falls outside the approved retention job.,Security,unapproved-export,train
+INC-0307,The report service worker exits with an unhandled exception while generating a PDF. The failure started with a new export release.,Application,worker-crash,train
+INC-0308,The profile API rejects valid update requests after a release changed the validation schema. The page loads normally before the form is submitted.,Application,profile-validation,train
+INC-0309,Audit logs show a new access key created for a rarely used privileged account. The previous credential remains active.,Security,unexpected-key,train
+INC-0310,Updates to the invoice table time out while waiting for an open transaction. Lock waits rise without a corresponding CPU spike.,Database,write-lock,train
+INC-0311,The VPN tunnel stays up while packets to a remote subnet are dropped. Return traffic uses a different gateway.,Network,vpn-routing,train
+INC-0312,Workers cannot obtain a connection because transaction sessions are never returned to the pool. Connection checkout times out before a statement runs.,Database,connection-pool,train
+INC-0313,An authentication alert groups repeated login failures for unrelated user accounts. The affected users report no sign-in attempts.,Security,failed-signins,train
+INC-0314,Concurrent inventory transactions deadlock while updating rows in opposite order. Single-worker updates complete normally.,Database,deadlock,train
+INC-0315,The search handler throws an exception when the API receives a final-page request. The stack trace points to pagination code.,Application,search-pagination,train
+INC-0316,The SQL read replica cannot replay transactions as quickly as they arrive. Stale results only occur on the replica.,Database,replica-delay,train
+INC-0317,A VLAN stops reaching its gateway after the switches renegotiate the trunk. Only clients on one access switch are affected.,Network,switch-trunk,train
+INC-0318,The SQL engine rolls back one inventory transaction after detecting a lock cycle. Single-worker updates complete normally.,Database,deadlock,train
+INC-0319,The invoice download endpoint returns HTTP 404 because the latest release dropped its route mapping. Other endpoints in the same API respond.,Application,route-mapping,train
+INC-0320,A document store alert reports anonymous access enabled for a folder with restricted records. The folder owner reports no approved sharing request.,Security,public-sharing,train
+INC-0321,Workers cannot obtain a connection because transaction sessions are never returned to the pool. The replica still accepts SQL connections.,Database,connection-pool,train
+INC-0322,The upload form reports a server error when the request handler parses certain filenames. The failed request never reaches the file storage step.,Application,upload-parser,evaluation
+INC-0323,A workstation generates a malware alert for an unsigned process started by a document viewer. The user does not recognize the attachment.,Security,endpoint-alert,train
+INC-0324,The document upload endpoint throws an exception when parsing a valid file with a long filename. The failed request never reaches the file storage step.,Application,upload-parser,evaluation
+INC-0325,The query planner switches from an index lookup to a full table scan. Rows scanned per query increased sharply.,Database,index-regression,evaluation
+INC-0326,Mailbox audit logs show a new forwarding rule sending copies to an unapproved destination. The rule applies to all incoming mail.,Security,mail-rule,evaluation
+INC-0327,"An optical interface flaps, causing intermittent packet loss on the uplink. The standby uplink carries traffic after each link drop.",Network,fiber-port,train
+INC-0328,The upload form reports a server error when the request handler parses certain filenames. The stack trace points to multipart parsing.,Application,upload-parser,evaluation
+INC-0329,The profile API rejects valid update requests after a release changed the validation schema. The response points to an optional form field.,Application,profile-validation,train
+INC-0330,Remote VPN clients lose connectivity to one subnet after a route change. Traceroute stops at the VPN gateway.,Network,vpn-routing,train
+INC-0331,Workers cannot obtain a connection because transaction sessions are never returned to the pool. Queries succeed when run over an existing connection.,Database,connection-pool,train
+INC-0332,Updates to the invoice table time out while waiting for an open transaction. The waiting SQL sessions all target one table.,Database,write-lock,train
+INC-0333,SQL queries slow during the scheduled backup as storage read latency rises. Read queries are affected across several tables.,Database,backup-contention,train
+INC-0334,The nightly table backup saturates disk throughput and delays queries. The replica handles the same queries at normal latency.,Database,backup-contention,train
+INC-0335,The fiber uplink loses carrier and disconnects the adjoining switch. Interface errors rise before the link goes down.,Network,fiber-port,train
+INC-0336,The nightly table backup saturates disk throughput and delays queries. Read queries are affected across several tables.,Database,backup-contention,train
+INC-0337,A browser exception prevents the dashboard from rendering the summary panel. The error points to a missing property in the page component.,Application,rendering-regression,train
+INC-0338,Endpoint protection flags a suspicious executable launched after a document was opened. Other workstations have not generated the same alert.,Security,endpoint-alert,train
+INC-0339,The cart page shows an outdated item count because the update handler leaves a cached response in place. The page catches up when the cached response expires.,Application,cart-cache,train
+INC-0340,The invoice page loads but its download request never reaches the service handler. Other endpoints in the same API respond.,Application,route-mapping,train
+INC-0341,Handheld scanners lose connectivity while roaming between wireless access points. Wi-Fi retransmissions increase near aisle ends.,Network,wireless-roaming,train
+INC-0342,The search page shows an error when the response contains an empty pagination cursor. The error appeared with the latest search release.,Application,search-pagination,train
+INC-0343,The receipt page fails with a formatting exception after the service generates the order summary. Orders in the default locale render normally.,Application,receipt-format,train
+INC-0344,The SQL engine rejects inserts when it cannot extend its transaction log. Log growth stalled during the batch load.,Database,transaction-log,train
+INC-0345,The SQL read replica cannot replay transactions as quickly as they arrive. Replication lag is visible in the log position.,Database,replica-delay,train
+INC-0346,The upload form reports a server error when the request handler parses certain filenames. The issue starts after the upload service release.,Application,upload-parser,evaluation
+INC-0347,Switch ports on the replacement uplink drop tagged VLAN traffic. Only clients on one access switch are affected.,Network,switch-trunk,train
+INC-0348,Remote VPN clients lose connectivity to one subnet after a route change. Other subnets are reachable through the tunnel.,Network,vpn-routing,train
+INC-0349,The gateway ARP table alternates between two MAC addresses for one host. The DHCP lease overlaps a static IP assignment.,Network,address-conflict,evaluation
+INC-0350,An identity alert flags a service account credential created outside the approved rotation window. The previous credential remains active.,Security,unexpected-key,train
+INC-0351,The nightly table backup saturates disk throughput and delays queries. Query latency recovers when the backup completes.,Database,backup-contention,train
+INC-0352,The profile form shows an error when it submits valid fields to the update handler. The response points to an optional form field.,Application,profile-validation,train
+INC-0353,The dashboard page goes blank when a new frontend component fails during rendering. The API returns a successful response.,Application,rendering-regression,train
+INC-0354,Queries on the archive table fail because a migration omitted a required column. Schema versions differ across instances.,Database,schema-migration,train
+INC-0355,An access audit flags a restricted folder after its permissions change to public sharing. Audit records identify the permission change time.,Security,public-sharing,train
+INC-0356,New clients cannot reach the gateway because the DHCP scope is exhausted. Existing DHCP leases continue to work.,Network,dhcp-exhaustion,evaluation
+INC-0357,The SQL engine rejects imported rows that reference missing parent records. The rejected batch writes zero rows.,Database,integrity-constraint,evaluation
+INC-0358,Routes to the secondary site flap and interrupt intersite connectivity. The affected prefix disappears for seconds at a time.,Network,route-flap,train
+INC-0359,Mailbox audit logs show a new forwarding rule sending copies to an unapproved destination. The forwarding change is recorded in the mailbox audit history.,Security,mail-rule,evaluation
+INC-0360,A workstation generates a malware alert for an unsigned process started by a document viewer. The executable was quarantined by the endpoint agent.,Security,endpoint-alert,train
+INC-0361,Switch ports on the replacement uplink drop tagged VLAN traffic. ARP requests never reach the router.,Network,switch-trunk,train
+INC-0362,Workers cannot obtain a connection because transaction sessions are never returned to the pool. Idle SQL sessions accumulate after each batch.,Database,connection-pool,train
+INC-0363,The checkout service throws an exception when a cart has no shipping selection. The handler fails before calling the payment service.,Application,checkout-crash,evaluation
+INC-0364,A large SQL join spills to disk and runs out of temporary table space. The temporary volume fills only during reports.,Database,temp-space,train
+INC-0365,SQL queries slow during the scheduled backup as storage read latency rises. There is no increase in row lock duration.,Database,backup-contention,train
+INC-0366,Workstations receive no DHCP lease when joining the office subnet. The problem affects recently connected switch ports.,Network,dhcp-exhaustion,evaluation
+INC-0367,The SQL engine rejects imported rows that reference missing parent records. Validation finds the same missing parent records in the import file.,Database,integrity-constraint,evaluation
+INC-0368,The search page shows an error when the response contains an empty pagination cursor. The failure occurs just as the client requests the end of the result list.,Application,search-pagination,train
+INC-0369,Handheld scanners lose connectivity while roaming between wireless access points. Devices remain associated with a distant access point.,Network,wireless-roaming,train
+INC-0370,Reporting queries fail when sorting rows exhausts the SQL temporary volume. The query plan shows a disk-based sort.,Database,temp-space,train
+INC-0371,Read queries return stale rows because the replica is behind the primary. Writes commit on the primary.,Database,replica-delay,train
+INC-0372,Uploads across the site link stall when packets exceed the tunnel MTU. Connectivity drops only for traffic near the interface MTU.,Network,path-mtu,train
+INC-0373,An API response stays stale after a cart update succeeds in the latest service release. The service logs record the changed quantity.,Application,cart-cache,train
+INC-0374,Reporting queries fail when sorting rows exhausts the SQL temporary volume. Only wide date ranges trigger the failed sort.,Database,temp-space,train
+INC-0375,The search handler throws an exception when the API receives a final-page request. The error appeared with the latest search release.,Application,search-pagination,train
+INC-0376,The receipt page fails with a formatting exception after the service generates the order summary. The latest release added locale-specific formatting.,Application,receipt-format,train
+INC-0377,The fiber uplink loses carrier and disconnects the adjoining switch. Ports on the same switch still exchange traffic.,Network,fiber-port,train
+INC-0378,Clients time out while resolving hostnames through the branch DNS forwarder. Packet captures show repeated UDP queries.,Network,dns-forwarder,train
+INC-0379,Writes stop committing after the transaction log volume fills up. The data volume still has free space.,Database,transaction-log,train
+INC-0380,The checkout page returns HTTP 500 when the handler receives an empty delivery option. Carts with a delivery option still submit successfully.,Application,checkout-crash,evaluation
+INC-0381,Identity audit logs flag unexpected OAuth consent for broad mailbox permissions. The grant is visible in the account audit history.,Security,unexpected-consent,train
+INC-0382,Read queries return stale rows because the replica is behind the primary. Stale results only occur on the replica.,Database,replica-delay,train
+INC-0383,An identity audit alert flags an unexpected admin role assignment to a service account. The grant affects an account shared by scheduled jobs.,Security,unexpected-role,train
+INC-0384,An account alert flags an unexpected mail forwarding permission granted overnight. The forwarding change is recorded in the mailbox audit history.,Security,mail-rule,evaluation
+INC-0385,The receipt page fails with a formatting exception after the service generates the order summary. The failure repeats with the same locale in a fresh browser.,Application,receipt-format,train
+INC-0386,The document upload endpoint throws an exception when parsing a valid file with a long filename. The file size limit is not reached.,Application,upload-parser,evaluation
+INC-0387,Report downloads show an internal server error when the export worker processes an empty report. The stack trace points to the footer renderer.,Application,worker-crash,train
+INC-0388,A long-running SQL transaction locks invoice rows and blocks other writes. The lock holder belongs to an overnight import.,Database,write-lock,train
+INC-0389,A document store alert reports anonymous access enabled for a folder with restricted records. Audit records identify the permission change time.,Security,public-sharing,train
+INC-0390,Packet loss on the branch uplink interrupts calls between offices. Backup routing restores site connectivity.,Network,wan-loss,train
+INC-0391,The checkout service throws an exception when a cart has no shipping selection. The same request fails in a browser and an API client.,Application,checkout-crash,evaluation
+INC-0392,A data protection alert flags mass downloads by an account with recent permission changes. The audit log records an unfamiliar client for the downloads.,Security,unapproved-export,train
+INC-0393,The SQL read replica cannot replay transactions as quickly as they arrive. Read queries on the primary return the latest values.,Database,replica-delay,train
+INC-0394,Read queries return stale rows because the replica is behind the primary. Replication lag is visible in the log position.,Database,replica-delay,train
+INC-0395,Workstations receive no DHCP lease when joining the office subnet. Discover packets reach the DHCP server without a reply.,Network,dhcp-exhaustion,evaluation
+INC-0396,WAN latency spikes and packet drops affect traffic leaving the branch. Local calls remain clear.,Network,wan-loss,train
+INC-0397,WAN latency spikes and packet drops affect traffic leaving the branch. The link shows intermittent CRC errors.,Network,wan-loss,train
+INC-0398,Audit records show privileged permissions granted outside the approved change window. There is no change record for the elevated role.,Security,unexpected-role,train
+INC-0399,The checkout page returns HTTP 500 when the handler receives an empty delivery option. The error first appeared in the latest release.,Application,checkout-crash,evaluation
+INC-0400,New clients cannot reach the gateway because the DHCP scope is exhausted. The problem affects recently connected switch ports.,Network,dhcp-exhaustion,evaluation

@@ -1,0 +1,4 @@
+# Keep generated dataset hashes stable across Windows and Ubuntu checkouts.
+/data/synthetic_incidents.csv text eol=lf
+/evidence/local_model_evaluation.json text eol=lf
+/evidence/local_rejected_model_evaluation.json text eol=lf

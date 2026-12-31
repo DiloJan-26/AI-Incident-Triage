@@ -14,7 +14,7 @@ From the repository root in PowerShell, use an existing 64-bit Python 3.10 or 3.
 python -m venv .venv
 ```
 
-Once `requirements.txt` is available, install and verify the pinned dependencies with the environment's interpreter.
+Install and verify the pinned dependencies with the environment's interpreter.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
@@ -23,6 +23,23 @@ Once `requirements.txt` is available, install and verify the pinned dependencies
 
 See `.env.example` for the intended non-secret AWS configuration.
 
+## Synthetic incidents and local evaluation
+
+The dataset contains 400 fabricated incidents, with 100 each for Network, Database, Security, and Application. Seed 42 assigns whole scenario groups to either training (320 incidents) or evaluation (80 incidents). Each class has 80 training and 20 evaluation examples. The model uses only the incident text.
+
+Run from the repository root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe ml/generate_dataset.py
+.\.venv\Scripts\python.exe ml/train_evaluate.py --input-data data/synthetic_incidents.csv --model-output-dir artifacts/logistic --evaluation-output-dir artifacts/logistic --candidate-type logistic
+.\.venv\Scripts\python.exe ml/train_evaluate.py --input-data data/synthetic_incidents.csv --model-output-dir artifacts/dummy --evaluation-output-dir artifacts/dummy --candidate-type dummy
+.\.venv\Scripts\python.exe -m pytest -q tests/test_model_gate.py
+```
+
+Each run writes `model.joblib` and `evaluation.json` under the chosen local `artifacts/` directory. The registration gate requires both accuracy and macro F1 of at least 0.85. Accuracy measures overall correctness, and macro F1 weighs each class equally so weak performance on one class is reflected in the gate. Rejected candidates still produce evaluation reports. The evidence directory contains reports from the two local runs.
+
+Scenario-level separation tests generalization to distinct synthetic scenarios. The curated descriptions and balanced split do not represent the variability or class frequencies of real incident reports.
+
 ## Current status
 
-The repository scaffold and configuration example are in place. Dependency installation and version locking are pending because the setup environment could not reach the package index. Model training, API endpoints, cloud pipelines, and deployment workflows are planned.
+Local dataset generation, model evaluation, and gate tests are implemented. API endpoints, cloud pipelines, model registration, and deployment workflows are planned.

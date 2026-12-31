@@ -1,2 +1,0 @@
-{"category":"Database","confidence":0.5408920060820273,"handover":{"summary":"SQL queries are scanning every row after an index change.","potential_impact":"Potential impact is unknown.","responsible_team":"Database Team","recommended_actions":["Review recent database schema changes."],"evidence_needed":["Collect query performance data.","Review recent database logs."]}}
-HTTP Status: 200

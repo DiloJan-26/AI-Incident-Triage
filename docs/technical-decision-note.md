@@ -1,23 +1,52 @@
-# Technical decision note
+# Technical Decision Note
 
-**AI Incident Triage · Applied AI Deployment assessment**
+**AI Incident Triage — Applied AI Deployment**
 
-## Architecture and implementation
+## 1. Architecture and Implementation
 
-TF-IDF with logistic regression is a lightweight, reproducible baseline for four incident categories. SageMaker Processing fits and evaluates it in the cloud within the available quota. Serverless inference suits intermittent assessment traffic and avoids a continuously provisioned serving instance. FastAPI gives operators a small typed JSON API. Amazon Nova Micro generates concise handovers through managed Bedrock Converse, while SageMaker supplies the classification. GitHub Actions OIDC grants short-lived, branch-scoped deployment credentials.
+TF-IDF with logistic regression was selected as a lightweight, reproducible baseline for four incident categories. SageMaker Processing provides automated cloud-based training and evaluation within available resource quotas.
 
-## Registration and release
+SageMaker Serverless Inference supports intermittent traffic without a continuously provisioned serving instance. FastAPI provides typed JSON endpoints, while Amazon Nova Micro generates advisory handovers through Bedrock Converse.
 
-Both accuracy and macro F1 must reach 0.85 before the pipeline registers a candidate for manual approval. On the synthetic, scenario-separated 320/80 split, logistic regression scored 1.00/1.00 and the dummy candidate was rejected at 0.25/0.10. Four live synthetic smoke cases matched their expected categories. Confidence is a model score and does not estimate real-world accuracy. V1 and V2 failed container startup. V3 reused V2's gated artifact with corrected serving settings, was manually approved and deployed, and served successfully. The cloud pipeline definition was updated afterward.
+GitHub Actions separates model deployment from training and uses OIDC for short-lived AWS deployment credentials.
 
-## Foundation-model safety
+## 2. Model Registration and Release
 
-Input screening rejects supported sensitive patterns before either model call. The app treats incident text as untrusted, validates handover JSON, enforces the category’s team and allowed actions and evidence, and screens generated text for supported sensitive values and recognized unsafe directives. Advice requires human review. Pattern-based screening and prompt-injection protections have limited coverage, and generated facts still need verification.
+The pipeline requires accuracy and macro F1 of at least 0.85 as prototype acceptance thresholds, with manual approval before deployment. Macro F1 ensures that performance across all incident categories is considered.
 
-## Failure handling
+- **Logistic regression:** 1.00 accuracy and 1.00 macro F1.
+- **Dummy candidate:** Rejected with 0.25 accuracy and 0.10 macro F1.
+- **Live inference:** Four out of four synthetic cases classified correctly.
 
-Invalid or sensitive input returns `422`. Unusable model responses return `502`, dependency or credential unavailability returns `503`, and upstream timeouts return `504`. Errors omit raw provider details. One live Security triage request returned `502` and a subsequent request returned `200`. The exact cause was not verified.
+Evaluation used a scenario-separated split of 320 training and 80 evaluation samples. These results do not establish real-world accuracy.
 
-## Rollback and verification
+V3 reused V2’s quality-gated model artifact with corrected container settings and was manually approved and deployed successfully. The cloud pipeline definition was updated to incorporate these corrections.
 
-An authorized rollback selects an older approved version with known-good startup in the manual deployment workflow. Verify the active configuration and package association, then run synthetic inference. Rollback was verified with mocked AWS clients. A live rollback remains unverified, and V1 and V2 are unsuitable rollback targets.
+## 3. Foundation Model Safety
+
+Incident descriptions are treated as untrusted input. Sensitive-data screening runs before either model invocation, and generated handovers are validated before returning them to users.
+
+The implemented controls include:
+
+- Structured JSON validation.
+- Category-specific team, action, and evidence policies.
+- Sensitive-data and unsafe-directive screening.
+
+Recommendations remain advisory and require human review. Pattern-based screening and prompt-injection protection have limited coverage.
+
+## 4. Failure Handling
+
+The API returns sanitized error responses without exposing raw provider details or submitted incident descriptions.
+
+- **422:** Invalid or sensitive input.
+- **502:** Unusable model responses.
+- **503:** Unavailable dependencies or credentials.
+- **504:** Upstream timeouts.
+
+During live verification, a Security triage request returned 502 and subsequently succeeded with 200. The exact cause remains unverified.
+
+## 5. Rollback and Verification
+
+Rollback uses the manual deployment workflow to select an older approved model version with known-good startup.
+
+Verify the active endpoint configuration and registered model package association, then run synthetic inference. Rollback was verified using mocked AWS clients.

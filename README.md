@@ -18,7 +18,7 @@ Model release is independent of the API process. The runtime uses the approved m
 | Automated training and conditional registration | The native SageMaker pipeline runs `TrainEvaluate` in Processing, reads its evaluation JSON, and registers passing candidates as `PendingManualApproval`. A failing candidate registers no package. [Cloud execution](evidence/pipeline-execution.json) · [Pipeline tests](tests/test_sagemaker_pipeline.py) |
 | Approval and separate deployment | Manual approval precedes the version-specific deployment workflow. The deploy script verifies the active endpoint configuration and model package association. [Approved package](evidence/approved-model-v3.json) · [Deployment workflow](.github/workflows/deploy-model.yml) · [Package association](evidence/deployed-model.json) |
 | Authenticated classification | boto3 invokes the serverless endpoint using the default AWS credential chain. All four live synthetic smoke cases matched their expected labels. The captured endpoint was `InService` at 2,048 MB memory and concurrency 1. [Smoke cases](evidence/live-classification-smoke-tests.json) · [Endpoint config](evidence/endpoint-config.json) · [Endpoint status](evidence/endpoint-status.json) |
-| Managed handover generation | `/triage` calls Nova Micro after successful classification, validates its structured output, and enforces the category’s team, actions, and evidence choices. [Converse capture](evidence/bedrock-invocation.json) · [Live handover](evidence/triage-integration-response.txt) · [Validation tests](tests/test_bedrock_handover.py) |
+| Managed handover generation | `/triage` calls Nova Micro after successful classification, validates its structured output, and enforces the category’s team, actions, and evidence choices. [Converse capture](evidence/bedrock-invocation.json) · [Database handover validation](evidence/database-triage-validation.txt) · [Validation tests](tests/test_bedrock_handover.py) |
 | Input protection and failure handling | Shared screening runs before either model call. The API sanitizes errors for invalid input, unusable model output, unavailable dependencies, and timeouts. [Live input blocking](evidence/sensitive-data-blocking.txt) · [Mocked API tests](tests/test_api.py) |
 
 The seed-42 synthetic dataset is split by scenario into 320 training and 80 evaluation samples. Accuracy measures the overall fraction of correct predictions. Macro F1 gives each category equal weight when summarizing precision and recall. Both must reach **0.85**, the prototype’s release threshold. Performance on real incidents remains unmeasured.
@@ -111,7 +111,7 @@ Errors omit raw AWS details and incident contents. Classification failure skips 
 
 | Version | Release history |
 | --- | --- |
-| V1 | Passed synthetic evaluation and failed live container startup. [Evaluation](evidence/model-v1-evaluation.json) |
+| V1 | Passed synthetic evaluation and failed live container startup. |
 | V2 | Passed the quality gate and was registered by the cloud pipeline. Live container startup failed. [Pipeline execution](evidence/pipeline-execution.json) |
 | V3 | Reused V2’s gated model artifact with corrected `PIP_BREAK_SYSTEM_PACKAGES` and `PYTHONPATH` settings. Manually approved and deployed successfully. The cloud pipeline definition was updated afterward. [Approval](evidence/approved-model-v3.json) · [Deployment run](https://github.com/DiloJan-26/AI-Incident-Triage/actions/runs/52913549593) |
 
@@ -131,6 +131,6 @@ For an authorized rollback, dispatch the workflow with an older approved version
 
 ## Supporting Evidence and Contributions
 
-- The [17 evidence files](evidence/) include local evaluations and cloud and API captures. See the [architecture](docs/architecture.md) and the Technical Decision Note in [PDF](docs/technical-decision-note.pdf) or [Markdown](docs/technical-decision-note.md).
+- The [15 evidence files](evidence/) include local evaluations and cloud and API captures. See the [architecture](docs/architecture.md) and the [Technical Decision Note](docs/technical-decision-note.md).
 - Live smoke checks cover selected synthetic inputs. Prediction confidence is a model score and does not estimate real-world accuracy. The owner can retire project-owned endpoints and unused AWS resources after preserving evidence and checking dependencies and rollback needs.
 - The project reuses pinned libraries, AWS managed services and the prebuilt scikit-learn image, and upstream GitHub Actions. Repository history records the project-specific dataset generator, classifier and gate, pipeline and deployment code, API, handover policy, and tests.

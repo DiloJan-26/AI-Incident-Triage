@@ -115,6 +115,7 @@ def build_definition(*, bucket, input_prefix, execution_role_arn, model_package_
                         "SAGEMAKER_PROGRAM": "inference.py",
                         "SAGEMAKER_SUBMIT_DIRECTORY": "/opt/ml/model/code",
                         "SAGEMAKER_REGION": region,
+                        "PIP_BREAK_SYSTEM_PACKAGES": "1",
                     },
                 }],
                 "SupportedContentTypes": ["application/json"],

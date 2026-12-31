@@ -93,11 +93,6 @@ def test_registration_is_conditional(definition):
     assert spec["SupportedContentTypes"] == spec["SupportedResponseMIMETypes"] == ["application/json"]
     container, = spec["Containers"]
     assert container["Image"] == processing["Arguments"]["AppSpecification"]["ImageUri"]
-    assert container["Environment"] == {
-        "SAGEMAKER_PROGRAM": "inference.py",
-        "SAGEMAKER_SUBMIT_DIRECTORY": "/opt/ml/model/code",
-        "SAGEMAKER_REGION": "ap-south-1",
-    }
 
     model_join = container["ModelDataUrl"]["Std:Join"]
     metrics = args["ModelMetrics"]["ModelQuality"]["Statistics"]
@@ -109,6 +104,18 @@ def test_registration_is_conditional(definition):
         assert join == {"On": "/", "Values": [
             {"Get": f"Steps.TrainEvaluate.ProcessingOutputConfig.Outputs['{channel}'].S3Output.S3Uri"}, filename,
         ]}
+
+
+def test_registered_inference_environment_allows_startup_install(definition):
+    _, gate = definition["Steps"]
+    register, = gate["Arguments"]["IfSteps"]
+    container, = register["Arguments"]["InferenceSpecification"]["Containers"]
+    assert container["Environment"] == {
+        "SAGEMAKER_PROGRAM": "inference.py",
+        "SAGEMAKER_SUBMIT_DIRECTORY": "/opt/ml/model/code",
+        "SAGEMAKER_REGION": "ap-south-1",
+        "PIP_BREAK_SYSTEM_PACKAGES": "1",
+    }
 
 
 def test_resolved_arguments_match_aws_api_shapes(definition):

@@ -175,6 +175,37 @@ def test_update_reuses_matching_resources_and_waits_for_selected_configuration(c
     sagemaker.create_model.assert_not_called()
 
 
+def test_rollback_activates_an_older_approved_package(clients):
+    _, sagemaker = clients
+    newer_version = VERSION + 1
+    newer_config = f"{ENDPOINT}-v{newer_version}-config"
+    active = endpoint(config=newer_config)
+    selected = endpoint()
+    sagemaker.describe_endpoint.side_effect = [active, active, endpoint("Updating", newer_config), selected]
+    rollback_config = {"EndpointConfigName": CONFIG, "ProductionVariants": [VARIANT]}
+    sagemaker.describe_endpoint_config.side_effect = [
+        {"EndpointConfigName": newer_config, "ProductionVariants": [{
+            **VARIANT, "ModelName": f"{ENDPOINT}-v{newer_version}-model",
+        }]},
+        rollback_config,
+        rollback_config,
+    ]
+    rollback_model = {"ModelName": MODEL, "ExecutionRoleArn": ROLE, "Containers": [{"ModelPackageName": PACKAGE}]}
+    sagemaker.describe_model.side_effect = [rollback_model, rollback_model]
+
+    assert deploy(clients) == {
+        "model_version": VERSION, "endpoint_name": ENDPOINT, "endpoint_config": CONFIG, "endpoint_status": "InService",
+    }
+    sagemaker.describe_model_package.assert_called_once_with(ModelPackageName=PACKAGE)
+    sagemaker.update_endpoint.assert_called_once_with(EndpointName=ENDPOINT, EndpointConfigName=CONFIG)
+    assert sagemaker.mock_calls[-2:] == [
+        call.describe_endpoint_config(EndpointConfigName=CONFIG), call.describe_model(ModelName=MODEL),
+    ]
+    sagemaker.create_endpoint.assert_not_called()
+    sagemaker.create_endpoint_config.assert_not_called()
+    sagemaker.create_model.assert_not_called()
+
+
 def test_does_not_overwrite_mismatched_configuration(clients):
     _, sagemaker = clients
     variant = {**VARIANT, "ServerlessConfig": {**VARIANT["ServerlessConfig"], "ProvisionedConcurrency": 1}}

@@ -49,6 +49,10 @@ def test_generates_a_validated_handover_with_untrusted_text_in_user_data(bedrock
     system = request["system"][0]["text"]
     assert INCIDENT not in system
     assert "untrusted data" in system and "Never invent" in system and "advisory" in system
+    approved_policy = json.loads(system.split("\nApproved policy for this category:\n", 1)[1])
+    assert approved_policy["responsible_team"] == HANDOVER["responsible_team"]
+    assert set(HANDOVER["recommended_actions"]).issubset(approved_policy["recommended_actions"])
+    assert set(HANDOVER["evidence_needed"]).issubset(approved_policy["evidence_needed"])
     message, = request["messages"]
     assert message["role"] == "user"
     assert json.loads(message["content"][0]["text"]) == {

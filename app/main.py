@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.bedrock_handover import BedrockHandover, Handover
+from app.safety import contains_sensitive_data
 from app.sagemaker_inference import (
     Classification,
     InferenceResponseError,
@@ -26,9 +27,11 @@ class IncidentDescription(BaseModel):
 
     @field_validator("text")
     @classmethod
-    def nonblank_text(cls, text: str) -> str:
+    def validate_incident_text(cls, text: str) -> str:
         if not text.strip():
             raise ValueError("Incident text must not be blank.")
+        if contains_sensitive_data(text):
+            raise ValueError("Incident text contains a sensitive value.")
         return text
 
 
@@ -41,7 +44,7 @@ class TriageResult(Classification):
 async def invalid_request(_request: Request, _error: Exception) -> JSONResponse:
     # Default validation details can include the submitted description.
     return JSONResponse(status_code=422, content={
-        "detail": "Send a JSON object with nonblank text of at most 4000 characters.",
+        "detail": "Send a JSON object with nonblank text of at most 4000 characters and omit sensitive values.",
     })
 
 

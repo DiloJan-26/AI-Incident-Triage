@@ -1,10 +1,11 @@
-"""FastAPI endpoints for incident classification."""
+"""FastAPI endpoints for incident classification and handover."""
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.bedrock_handover import BedrockHandover, Handover
 from app.sagemaker_inference import (
     Classification,
     InferenceResponseError,
@@ -16,6 +17,7 @@ from app.sagemaker_inference import (
 
 app = FastAPI(title="AI Incident Triage")
 inference = SageMakerInference()
+handover_generator = BedrockHandover()
 
 
 class IncidentDescription(BaseModel):
@@ -28,6 +30,10 @@ class IncidentDescription(BaseModel):
         if not text.strip():
             raise ValueError("Incident text must not be blank.")
         return text
+
+
+class TriageResult(Classification):
+    handover: Handover
 
 
 @app.exception_handler(400)
@@ -54,3 +60,17 @@ def classify(incident: IncidentDescription) -> Classification:
         raise HTTPException(status_code=503, detail="The inference service is unavailable.") from None
     except InferenceTimeout:
         raise HTTPException(status_code=504, detail="The inference request timed out.") from None
+
+
+@app.post("/triage")
+def triage(incident: IncidentDescription) -> TriageResult:
+    classification = classify(incident)
+    try:
+        handover = handover_generator.generate(incident.text, classification)
+    except InferenceResponseError:
+        raise HTTPException(status_code=502, detail="The model did not return a valid handover.") from None
+    except InferenceUnavailable:
+        raise HTTPException(status_code=503, detail="The handover service is unavailable.") from None
+    except InferenceTimeout:
+        raise HTTPException(status_code=504, detail="The handover request timed out.") from None
+    return TriageResult(category=classification.category, confidence=classification.confidence, handover=handover)

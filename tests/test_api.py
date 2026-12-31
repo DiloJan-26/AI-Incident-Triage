@@ -1,12 +1,13 @@
 import json
 from io import BytesIO
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 from botocore.exceptions import ClientError, ConnectTimeoutError, NoCredentialsError, ReadTimeoutError
 from fastapi.testclient import TestClient
 
 from app import main
+from app.bedrock_handover import BedrockHandover
 from app.sagemaker_inference import SageMakerInference
 
 
@@ -23,8 +24,23 @@ def api(monkeypatch):
     create_client = Mock(return_value=runtime)
     monkeypatch.setattr("app.sagemaker_inference.boto3.client", create_client)
     monkeypatch.setattr(main, "inference", SageMakerInference())
+    monkeypatch.setattr(main, "handover_generator", BedrockHandover())
     with TestClient(main.app) as client:
         yield client, create_client, runtime
+
+
+@pytest.fixture
+def triage_api(api, monkeypatch):
+    client, create_client, sagemaker = api
+    monkeypatch.setenv("BEDROCK_REGION", "ap-south-1")
+    monkeypatch.setenv("BEDROCK_MODEL_ID", "apac.amazon.nova-micro-v1:0")
+    bedrock = Mock()
+
+    def select_runtime(service_name, **_options):
+        return {"sagemaker-runtime": sagemaker, "bedrock-runtime": bedrock}[service_name]
+
+    create_client.side_effect = select_runtime
+    return client, create_client, sagemaker, bedrock
 
 
 def aws_error(code, status):
@@ -74,14 +90,15 @@ def test_classify_invokes_configured_endpoint_and_reuses_client(api):
     assert options["config"].retries["total_max_attempts"] == 1
 
 
+@pytest.mark.parametrize("path", ["/classify", "/triage"])
 @pytest.mark.parametrize("body", [
     b"", b"{", b"\xff", b"null", b"[]", b"{}", b'{"text":null}', b'{"text":42}',
     b'{"text":""}', b'{"text":" \\t\\n"}', json.dumps({"text": PRIVATE_DETAIL * 400}).encode(),
     json.dumps({"text": INCIDENT, "extra": PRIVATE_DETAIL}).encode(),
 ])
-def test_invalid_request_returns_422_without_invoking_aws(api, body, caplog):
+def test_invalid_request_returns_422_without_invoking_aws(api, path, body, caplog):
     client, create_client, runtime = api
-    response = client.post("/classify", content=body, headers={"Content-Type": "application/json"})
+    response = client.post(path, content=body, headers={"Content-Type": "application/json"})
     assert response.status_code == 422
     assert PRIVATE_DETAIL not in response.text
     assert INCIDENT not in response.text
@@ -153,3 +170,82 @@ def test_missing_credentials_at_client_creation_returns_503(api):
     create_client.side_effect = NoCredentialsError()
     assert client.post("/classify", json={"text": INCIDENT}).status_code == 503
     runtime.invoke_endpoint.assert_not_called()
+
+
+def test_triage_preserves_sagemaker_prediction_and_generates_handover_in_order(triage_api):
+    client, create_client, sagemaker, bedrock = triage_api
+    trace = Mock()
+    trace.attach_mock(sagemaker, "sagemaker")
+    trace.attach_mock(bedrock, "bedrock")
+    original_text = f"  {INCIDENT}\n"
+    sagemaker.invoke_endpoint.return_value = {"Body": BytesIO(b'{"category":"Database","confidence":0.54}')}
+    handover = {
+        "summary": "Invoice queries are waiting on row locks.",
+        "potential_impact": "Query delays are possible. The scope is unknown.",
+        "responsible_team": "Database operations",
+        "recommended_actions": ["Ask an operator to review lock waits."],
+        "evidence_needed": ["Collect lock-wait logs."],
+    }
+    bedrock.converse.return_value = {"stopReason": "end_turn", "output": {"message": {
+        "role": "assistant", "content": [{"text": json.dumps(handover)}],
+    }}}
+    response = client.post("/triage", json={"text": original_text})
+    assert response.status_code == 200
+    assert response.json() == {"category": "Database", "confidence": 0.54, "handover": handover}
+
+    sagemaker.invoke_endpoint.assert_called_once()
+    bedrock.converse.assert_called_once()
+    assert [entry.args[0] for entry in create_client.call_args_list] == ["sagemaker-runtime", "bedrock-runtime"]
+    invocation = sagemaker.invoke_endpoint.call_args.kwargs
+    request = bedrock.converse.call_args.kwargs
+    assert trace.mock_calls == [call.sagemaker.invoke_endpoint(**invocation), call.bedrock.converse(**request)]
+    assert json.loads(invocation["Body"]) == {"text": original_text}
+    assert json.loads(request["messages"][0]["content"][0]["text"]) == {
+        "incident_description": original_text, "classification": {"category": "Database", "confidence": 0.54},
+    }
+
+
+@pytest.mark.parametrize("error,status", [
+    (aws_error("ModelError", 424), 502), (aws_error("AccessDeniedException", 403), 503),
+    (ReadTimeoutError(endpoint_url=ENDPOINT_URL), 504),
+])
+def test_triage_skips_bedrock_if_classification_fails(triage_api, error, status):
+    client, create_client, sagemaker, bedrock = triage_api
+    sagemaker.invoke_endpoint.side_effect = error
+    response = client.post("/triage", json={"text": INCIDENT})
+    assert response.status_code == status
+    assert PRIVATE_DETAIL not in response.text
+    assert create_client.call_count == 1
+    bedrock.converse.assert_not_called()
+
+
+@pytest.mark.parametrize("code,status,expected", [
+    ("AccessDeniedException", 403, 503), ("ThrottlingException", 429, 503), ("ModelTimeoutException", 408, 504),
+])
+def test_triage_returns_sanitized_bedrock_errors(triage_api, code, status, expected, caplog):
+    client, _, sagemaker, bedrock = triage_api
+    sagemaker.invoke_endpoint.return_value = {"Body": BytesIO(b'{"category":"Database","confidence":0.54}')}
+    bedrock.converse.side_effect = ClientError({
+        "Error": {"Code": code, "Message": f"{PRIVATE_DETAIL} {INCIDENT}"},
+        "ResponseMetadata": {"HTTPStatusCode": status},
+    }, "Converse")
+    response = client.post("/triage", json={"text": INCIDENT})
+    assert response.status_code == expected
+    for sensitive in (PRIVATE_DETAIL, INCIDENT):
+        assert sensitive not in response.text
+        assert sensitive not in caplog.text
+    sagemaker.invoke_endpoint.assert_called_once()
+    bedrock.converse.assert_called_once()
+
+
+@pytest.mark.parametrize("stop_reason", ["end_turn", "max_tokens"])
+def test_triage_rejects_unusable_handover(triage_api, stop_reason):
+    client, _, sagemaker, bedrock = triage_api
+    sagemaker.invoke_endpoint.return_value = {"Body": BytesIO(b'{"category":"Database","confidence":0.54}')}
+    bedrock.converse.return_value = {"stopReason": stop_reason, "output": {"message": {
+        "role": "assistant", "content": [{"text": '{"summary":"partial"}'}],
+    }}}
+    response = client.post("/triage", json={"text": INCIDENT})
+    assert response.status_code == 502
+    assert response.json() == {"detail": "The model did not return a valid handover."}
+    bedrock.converse.assert_called_once()

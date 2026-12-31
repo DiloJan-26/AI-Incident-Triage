@@ -81,6 +81,10 @@ $env:SAGEMAKER_ENDPOINT_NAME = 'ai-incident-triage-endpoint'
 
 `GET /health` returns `{"status":"ok"}` and checks only the application process. `POST /classify` accepts `{"text":"SQL queries stall while the invoice rows are locked."}` and returns `category` and `confidence`. Send JSON with a nonblank description of at most 4,000 characters. A classification request calls the configured endpoint once.
 
+`POST /triage` accepts the same JSON and returns the SageMaker `category` and `confidence` plus a `handover` with `summary`, `potential_impact`, `responsible_team`, `recommended_actions`, and `evidence_needed`. Bedrock is called once after successful classification. Handover recommendations require human review. The app rejects malformed, incomplete, or truncated Bedrock output.
+
+Triage uses the same boto3 credential chain and requires `bedrock:InvokeModel` access to the configured inference profile. `BEDROCK_REGION` falls back to `AWS_REGION`, and `BEDROCK_MODEL_ID` defaults to `apac.amazon.nova-micro-v1:0`. The example configuration selects `ap-south-1`. Nova Micro is prompted to return JSON, which the app validates before returning it. [Converse API](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html) · [Nova Micro capabilities](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-micro.html)
+
 ## Current status
 
-The FastAPI service is implemented and tested locally with mocked SageMaker Runtime responses. The manual deployment workflow manages the existing SageMaker endpoint separately.
+The FastAPI service and handover integration are tested locally with mocked AWS responses. The manual deployment workflow manages the existing SageMaker endpoint separately.

@@ -59,6 +59,16 @@ Before an authorized cloud run, provide an S3 bucket and an existing model packa
 
 The defaults use the AWS CPU scikit-learn 1.4.2 image with Python 3.12 for both jobs. The matching images keep the serialization dependencies aligned. For other regions, supply both `--processing-image-uri` and `--inference-image-uri` for compatible regional images. The archive contains `model.joblib` and `code/inference.py`, which SageMaker extracts beneath `/opt/ml/model`. The serving image runs `inference.py` with `SAGEMAKER_SUBMIT_DIRECTORY=/opt/ml/model/code`. Send `{"text":"SQL queries scan every row after an index change."}` with `Content-Type: application/json` to receive a category and, when available, the classifier's probability for that category. [AWS image mappings](https://raw.githubusercontent.com/aws/sagemaker-python-sdk/master/sagemaker-core/src/sagemaker/core/image_uri_config/sklearn.json) · [AWS scikit-learn packaging example](https://sagemaker.readthedocs.io/en/stable/v3-examples/inference-examples/inference-pipeline-modelbuilder-vs-core-example.html)
 
+## Manual model deployment
+
+SageMaker Processing trains and evaluates the model. The pipeline registers candidates that pass both quality thresholds as `PendingManualApproval`. A reviewer then approves the exact version in the SageMaker Model Registry. Deployment requires the version to be `Completed` and `Approved` at the start of the run.
+
+Before deploying, configure the IAM OIDC provider `https://token.actions.githubusercontent.com` and set the deploy role to trust `sts:AssumeRoleWithWebIdentity` with audience `sts.amazonaws.com` and subject `repo:OWNER/REPO:ref:refs/heads/main`. Set the Actions secrets `AWS_DEPLOY_ROLE_ARN` and `SAGEMAKER_EXECUTION_ROLE_ARN`. Give the deploy role scoped SageMaker describe, model creation, endpoint configuration creation, endpoint creation and update access, plus `iam:PassRole` on the execution role. The execution role must trust `sagemaker.amazonaws.com` and have access to the registered model's S3 artifact and image. [GitHub OIDC setup](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws) · [SageMaker role permissions](https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-roles.html)
+
+In GitHub Actions, select **Deploy approved model**, choose **Run workflow** on `main`, and enter the exact approved version number. The workflow serializes deployments to `ai-incident-triage-endpoint` in `ap-south-1`. It creates or updates a single on-demand serverless variant with 2,048 MB memory and maximum concurrency 1. [SageMaker Serverless Inference](https://docs.aws.amazon.com/sagemaker/latest/dg/serverless-endpoints.html)
+
+The deployment reports success after SageMaker shows the endpoint as `InService` with the selected configuration. The script follows that configuration to its model and checks that the model metadata explicitly names the selected package ARN. For rollback, run the same workflow with a previous version that is still approved. Verify the active endpoint configuration in the workflow result and send a synthetic JSON request to check inference behavior.
+
 ## Current status
 
-Local evaluation and the SageMaker pipeline definition are implemented and tested locally. Cloud execution, model registration, API endpoints, and deployment workflows are pending.
+The SageMaker pipeline registered model version 1 in `AIIncidentTriage`. The manual deployment workflow and its tests are implemented locally. Endpoint deployment and rollback are unverified.

@@ -1,77 +1,43 @@
 # AI Incident Triage
 
-An Applied AI Deployment assessment project for building a service that classifies synthetic incident reports and supports triage.
+An Applied AI Deployment assessment for IT service desk and operations staff. The service classifies a synthetic incident as Application, Database, Network, or Security and can draft an advisory handover for human review.
 
-## Technology stack
+The [architecture diagram](docs/architecture.md) shows two workflows. A SageMaker Processing job trains and evaluates a scikit-learn classifier, and a separate GitHub Actions workflow deploys an approved package. FastAPI calls the deployed SageMaker endpoint for the category and can call Amazon Bedrock Nova Micro for a handover. The stack uses Python 3.12, scikit-learn, NumPy, joblib, FastAPI, Uvicorn, Pydantic, boto3, S3, SageMaker Pipelines, Processing, Model Registry, Serverless Inference, GitHub Actions, and pytest.
 
-Python, NumPy, scikit-learn, joblib, FastAPI, Uvicorn, Pydantic, boto3, pytest, and HTTPX. The planned cloud stack includes Amazon S3, SageMaker Pipelines, Processing Jobs, Model Registry, Serverless Inference, Amazon Bedrock, and GitHub Actions.
+## Repository structure
 
-## Local setup
+| Path | Contents |
+| --- | --- |
+| [`data/`](data/) and [`ml/`](ml/) | Synthetic dataset, generator, training, evaluation, Processing entry point, and inference adapter. |
+| [`pipelines/`](pipelines/) | Offline builder for the native SageMaker pipeline definition. |
+| [`scripts/`](scripts/) and [workflows](.github/workflows/) | Exact-version deployment script, CI, and separate manual deployment. |
+| [`app/`](app/) and [`tests/`](tests/) | FastAPI service, inference clients, safety rules, and regression tests. |
+| [`evidence/`](evidence/) and [`docs/`](docs/) | Local evaluations, cloud captures, and assessment documentation. |
 
-From the repository root in PowerShell, use an existing 64-bit Python 3.10 or 3.11 installation. Python 3.12 is also supported for the project setup. Replace `python` with the full path to your interpreter if it is outside `PATH`.
+## Local setup and tests
+
+Use PowerShell from the repository root. The pinned dependencies and CI use Python 3.12. Create `.venv` only if it does not already exist.
 
 ```powershell
-python -m venv .venv
-```
-
-Install and verify the pinned dependencies with the environment's interpreter.
-
-```powershell
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
 .\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q tests
 ```
 
-See `.env.example` for the intended non-secret AWS configuration.
+The suite uses synthetic data and mocks AWS operations. CI runs the same tests on pushes to `main` and by manual dispatch.
 
-## Synthetic incidents and local evaluation
+## Run the API
 
-The dataset contains 400 fabricated incidents, with 100 each for Network, Database, Security, and Application. Seed 42 assigns whole scenario groups to either training (320 incidents) or evaluation (80 incidents). Each class has 80 training and 20 evaluation examples. The model uses only the incident text.
+Use the boto3 default credential chain. The caller needs scoped `sagemaker:InvokeEndpoint` access for classification and `bedrock:InvokeModel` access to the configured inference profile for triage. Set the environment variables in your shell. [Configuration example](.env.example)
 
-Run from the repository root in PowerShell.
-
-```powershell
-.\.venv\Scripts\python.exe ml/generate_dataset.py
-.\.venv\Scripts\python.exe ml/train_evaluate.py --input-data data/synthetic_incidents.csv --model-output-dir artifacts/logistic --evaluation-output-dir artifacts/logistic --candidate-type logistic
-.\.venv\Scripts\python.exe ml/train_evaluate.py --input-data data/synthetic_incidents.csv --model-output-dir artifacts/dummy --evaluation-output-dir artifacts/dummy --candidate-type dummy
-.\.venv\Scripts\python.exe -m pytest -q tests/test_model_gate.py
-```
-
-Each run writes `model.joblib` and `evaluation.json` under the chosen local `artifacts/` directory. The registration gate requires both accuracy and macro F1 of at least 0.85. Accuracy measures overall correctness, and macro F1 weighs each class equally so weak performance on one class is reflected in the gate. Rejected candidates still produce evaluation reports. The evidence directory contains reports from the two local runs.
-
-Scenario-level separation tests generalization to distinct synthetic scenarios. The curated descriptions and balanced split do not represent the variability or class frequencies of real incident reports.
-
-## SageMaker pipeline
-
-`TrainEvaluate` uses one `ml.t3.medium` Processing instance with a 10-minute runtime limit. Processing is used because the assessment account has zero Training Job quota. The job reuses the local training code and writes `model.tar.gz` and `evaluation.json` to separate S3 prefixes under `pipeline-runs/<execution-id>/`.
-
-`QualityGate` reads accuracy and macro F1 from the Processing step's evaluation property file. Both must reach 0.85. `RegisterCandidate` attaches the archive and evaluation metrics to a model package with `PendingManualApproval`. On rejection, `RejectCandidate` ends the pipeline with an explicit gate failure. The Processing report remains available for review.
-
-Generate the definition offline from the repository root. Substitute your configuration for the example values.
-
-```powershell
-.\.venv\Scripts\python.exe -m pipelines.build_pipeline --region ap-south-1 --bucket example-bucket --input-prefix inputs/v1 --execution-role-arn arn:aws:iam::000000000000:role/example-sagemaker-execution --model-package-group ExampleIncidentTriage --candidate-type logistic
-.\.venv\Scripts\python.exe -m pytest -q tests/test_model_gate.py tests/test_sagemaker_pipeline.py
-```
-
-The definition is written to `artifacts/pipeline-definition.json` by default. `CandidateType` can be set to `dummy` at execution time to exercise the rejection branch. The builder follows the [SageMaker pipeline JSON schema](https://aws-sagemaker-mlops.github.io/sagemaker-model-building-pipeline-definition-JSON-schema/).
-
-Before an authorized cloud run, provide an S3 bucket and an existing model package group in the target region. Under the versioned input prefix, place `synthetic_incidents.csv` at `data/synthetic_incidents.csv` and stage `processing_entrypoint.py`, `train_evaluate.py`, and `inference.py` directly under `code/`. Use a SageMaker execution role with scoped Processing, S3 read/write, image access, logging, and model package permissions. The caller needs permission to pass that role. [SageMaker Pipelines IAM requirements](https://docs.aws.amazon.com/sagemaker/latest/dg/build-and-manage-access.html)
-
-The defaults use the AWS CPU scikit-learn 1.4.2 image with Python 3.12 for both jobs. The matching images keep the serialization dependencies aligned. For other regions, supply both `--processing-image-uri` and `--inference-image-uri` for compatible regional images. The archive contains `model.joblib` and `code/inference.py`, which SageMaker extracts beneath `/opt/ml/model`. The serving image runs `inference.py` with `SAGEMAKER_SUBMIT_DIRECTORY=/opt/ml/model/code`. Send `{"text":"SQL queries scan every row after an index change."}` with `Content-Type: application/json` to receive a category and, when available, the classifier's probability for that category. [AWS image mappings](https://raw.githubusercontent.com/aws/sagemaker-python-sdk/master/sagemaker-core/src/sagemaker/core/image_uri_config/sklearn.json) · [AWS scikit-learn packaging example](https://sagemaker.readthedocs.io/en/stable/v3-examples/inference-examples/inference-pipeline-modelbuilder-vs-core-example.html)
-
-## Manual model deployment
-
-SageMaker Processing trains and evaluates the model. The pipeline registers candidates that pass both quality thresholds as `PendingManualApproval`. A reviewer then approves the exact version in the SageMaker Model Registry. Deployment requires the version to be `Completed` and `Approved` at the start of the run.
-
-Before deploying, configure the IAM OIDC provider `https://token.actions.githubusercontent.com` and set the deploy role to trust `sts:AssumeRoleWithWebIdentity` with audience `sts.amazonaws.com` and subject `repo:OWNER/REPO:ref:refs/heads/main`. Set the Actions secrets `AWS_DEPLOY_ROLE_ARN` and `SAGEMAKER_EXECUTION_ROLE_ARN`. Give the deploy role scoped SageMaker describe, model creation, endpoint configuration creation, endpoint creation and update access, plus `iam:PassRole` on the execution role. The execution role must trust `sagemaker.amazonaws.com` and have access to the registered model's S3 artifact and image. [GitHub OIDC setup](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws) · [SageMaker role permissions](https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-roles.html)
-
-In GitHub Actions, select **Deploy approved model**, choose **Run workflow** on `main`, and enter the exact approved version number. The workflow serializes deployments to `ai-incident-triage-endpoint` in `ap-south-1`. It creates or updates a single on-demand serverless variant with 2,048 MB memory and maximum concurrency 1. [SageMaker Serverless Inference](https://docs.aws.amazon.com/sagemaker/latest/dg/serverless-endpoints.html)
-
-The deployment reports success after SageMaker shows the endpoint as `InService` with the selected configuration. The script follows that configuration to its model and checks that the model metadata explicitly names the selected package ARN. A mocked regression verifies deploying an older approved package from a newer active configuration, including the model association, active configuration, and final status. Live rollback remains unverified. Any authorized live rollback should target a previously approved version with known-good container startup, then verify the active configuration and run synthetic inference. Versions 1 and 2 failed container startup.
-
-## Run the FastAPI service locally
-
-Set the app's environment variables from `.env.example` and start Uvicorn from the repository root. Classification uses the standard boto3 credential chain. Use an AWS profile or role with `sagemaker:InvokeEndpoint` permission on the configured endpoint. [AWS inference API](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_runtime_InvokeEndpoint.html)
+| Variable | Assessment value or behavior |
+| --- | --- |
+| `AWS_REGION` | `ap-south-1`, required for the SageMaker runtime client. |
+| `SAGEMAKER_ENDPOINT_NAME` | `ai-incident-triage-endpoint`, required for classification. |
+| `BEDROCK_REGION` | `ap-south-1` in the example. Falls back to `AWS_REGION`. |
+| `BEDROCK_MODEL_ID` | Defaults to `apac.amazon.nova-micro-v1:0`. |
+| `SAGEMAKER_REGION` | Region reference in `.env.example`. The API uses `AWS_REGION`. |
 
 ```powershell
 $env:AWS_REGION = 'ap-south-1'
@@ -79,16 +45,59 @@ $env:SAGEMAKER_ENDPOINT_NAME = 'ai-incident-triage-endpoint'
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-`GET /health` returns `{"status":"ok"}` and checks only the application process. `POST /classify` accepts `{"text":"SQL queries stall while the invoice rows are locked."}` and returns `category` and `confidence`. Send JSON with a nonblank description of at most 4,000 characters. A classification request calls the configured endpoint once.
+From a second terminal, use synthetic input for requests. The POST examples invoke the configured AWS services. `/health` checks local liveness.
 
-`POST /triage` accepts the same JSON and returns the SageMaker `category` and `confidence` plus a `handover` with `summary`, `potential_impact`, `responsible_team`, `recommended_actions`, and `evidence_needed`. Bedrock is called once after successful classification. Handover recommendations require human review. The app rejects malformed, incomplete, or truncated Bedrock output.
+```powershell
+$incident = @{ text = 'SQL queries scan every row after an index change.' } | ConvertTo-Json
+Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod http://127.0.0.1:8000/classify -Method Post -ContentType 'application/json' -Body $incident
+Invoke-RestMethod http://127.0.0.1:8000/triage -Method Post -ContentType 'application/json' -Body $incident
+```
 
-Both inference routes return a generic `422` before either model call when the description matches a supported sensitive-data pattern. The checks cover common email addresses, recognizable provider keys and tokens, credential-bearing URLs, private-key headers, and explicitly labeled secrets such as password assignments and bearer credentials. Ordinary IP addresses, HTTP status codes, and error identifiers can still be used. Pattern matching can miss unfamiliar or obfuscated values and can produce false positives. Use synthetic or sanitized descriptions.
+| Endpoint | Response |
+| --- | --- |
+| `GET /health` | `{"status":"ok"}`. |
+| `POST /classify` | SageMaker `category` and `confidence` for a nonblank `text` of up to 4,000 characters. |
+| `POST /triage` | Same prediction plus a validated `handover` with `summary`, `potential_impact`, `responsible_team`, `recommended_actions`, and `evidence_needed`. Bedrock is called once after successful classification. |
 
-The handover policy enforces the SageMaker category's assigned team and exact approved investigation and evidence entries. It screens every generated text field for supported sensitive values and recognizable directives that bypass approvals, disclose credentials, disable controls, or cause destructive changes. Policy violations return a generic `502`. Free-text checks cannot establish factual accuracy or detect every unsafe paraphrase. Review handovers before acting.
+Both POST routes reject malformed input or recognized sensitive values with a generic `422` before any model call. Screening covers common emails, recognizable keys and tokens, credential-bearing URLs, private-key headers, and explicit passwords or bearer credentials. The application checks handover schema and completion, enforces the category’s team and exact approved investigation and evidence entries, and screens generated text for sensitive content and recognized unsafe directives. Unusable model output returns `502`, service or credential unavailability returns `503`, and upstream timeouts return `504`. Errors omit raw AWS details and incident contents. Recommendations require human review.
 
-Triage uses the same boto3 credential chain and requires `bedrock:InvokeModel` access to the configured inference profile. `BEDROCK_REGION` falls back to `AWS_REGION`, and `BEDROCK_MODEL_ID` defaults to `apac.amazon.nova-micro-v1:0`. The example configuration selects `ap-south-1`. Nova Micro is prompted to return JSON, which the app validates before returning it. [Converse API](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html) · [Nova Micro capabilities](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-micro.html)
+## Training, evaluation, and registration
 
-## Current status
+Seed 42 produces 400 synthetic examples and assigns whole scenario groups to 320 training and 80 evaluation samples with balanced classes. Train candidates locally with the same classifier code used by Processing. The reports and model files go to ignored `artifacts/` directories.
 
-The FastAPI service and handover integration are tested locally with mocked AWS responses. The manual deployment workflow manages the existing SageMaker endpoint separately.
+```powershell
+.\.venv\Scripts\python.exe ml/generate_dataset.py
+foreach ($candidate in 'logistic','dummy') {
+  .\.venv\Scripts\python.exe ml/train_evaluate.py --input-data data/synthetic_incidents.csv --model-output-dir "artifacts/$candidate" --evaluation-output-dir "artifacts/$candidate" --candidate-type $candidate
+}
+```
+
+The cloud pipeline runs `TrainEvaluate` on one `ml.t3.medium` Processing instance with a 10-minute limit. `QualityGate` reads the evaluation JSON. Accuracy and macro F1 must both reach **0.85** to register a candidate as `PendingManualApproval`. The rejection branch creates no package. Logistic regression scored **1.00 accuracy / 1.00 macro F1** on the synthetic split. The local dummy failure test scored **0.25 / 0.10** and rejected the candidate. [Cloud evaluation](docs/evidence/model-v2-evaluation.json) · [Local dummy rejection](evidence/local_rejected_model_evaluation.json)
+
+Generate the definition offline with placeholder values. For an authorized cloud run, substitute your regional S3 bucket, SageMaker execution role, and registry group. Stage the dataset under `<prefix>/data/synthetic_incidents.csv` and the three files `processing_entrypoint.py`, `train_evaluate.py`, and `inference.py` under `<prefix>/code/`. Set `CandidateType` to `dummy` to exercise the rejection branch. The builder writes `artifacts/pipeline-definition.json` by default.
+
+```powershell
+.\.venv\Scripts\python.exe -m pipelines.build_pipeline --region ap-south-1 --bucket example-bucket --input-prefix inputs/v1 --execution-role-arn arn:aws:iam::000000000000:role/example-sagemaker-execution --model-package-group ExampleIncidentTriage --candidate-type logistic
+```
+
+## Manual deployment and version history
+
+The deployment job is manually dispatched from `main` with an exact model version. It requires `Completed` and `Approved` registry metadata, serializes deployments, and verifies the active endpoint configuration and model package association. GitHub Actions assumes a scoped AWS role through OIDC, with audience `sts.amazonaws.com` and subject `repo:OWNER/REPO:ref:refs/heads/main`. Configure `AWS_DEPLOY_ROLE_ARN` and `SAGEMAKER_EXECUTION_ROLE_ARN` in GitHub Actions secrets and scope `iam:PassRole` to the execution role. The execution role needs the appropriate artifact and image access. [Deployment workflow](.github/workflows/deploy-model.yml) · [OIDC setup](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
+
+- V1 and V2 failed live inference container startup. The recorded automated pipeline registered V2 after it passed the quality gate.
+- V3 reused the V2 quality-gated model artifact with corrected serving settings (`PIP_BREAK_SYSTEM_PACKAGES` and `PYTHONPATH`). V3 was manually approved and deployed using the separate workflow. The cloud pipeline definition was updated afterward. [Pipeline execution](docs/evidence/pipeline-execution.json) · [V3 approval](docs/evidence/approved-model-v3.json) · [Deployment run](https://github.com/DiloJan-26/AI-Incident-Triage/actions/runs/52913549593)
+- The captured V3 endpoint was `InService` with **2,048 MB** memory and **concurrency 1**. Four live synthetic smoke cases matched their expected classes. [Endpoint configuration](docs/evidence/endpoint-config.json) · [Endpoint status](docs/evidence/endpoint-status.json) · [Live smoke checks](docs/evidence/live-classification-smoke-tests.json)
+
+## Rollback and cleanup
+
+For an authorized rollback, run **Deploy approved model** with an older approved version that has verified container startup. Confirm the endpoint is `InService` on the expected configuration, trace the model to the exact package, and run synthetic inference. The rollback regression uses mocked AWS clients. Live rollback remains unverified. V1 and V2 are unsuitable rollback targets because they failed startup.
+
+After the assessment, the owner can remove project-owned AWS resources once the deployment and evidence are no longer needed. Stop active runs and confirm dependencies before deleting the endpoint, then review unused endpoint configurations, models, pipeline resources, registry assets, and S3 artifacts. Retain the required evidence and any approved rollback candidates. Review shared IAM roles or the OIDC provider separately before removing access.
+
+## Evidence, limitations, and provenance
+
+- [Evidence index and rubric mapping](docs/evidence-index.md) and one-page technical decision note ([PDF](docs/technical-decision-note.pdf), [Markdown](docs/technical-decision-note.md)). Demonstration recording is pending T13.
+- Evaluation uses synthetic data. Smoke results cover selected cases, and classification confidence does not measure real-world accuracy. One live Security triage request returned `502` and a subsequent request returned `200`. The exact failure cause was not verified.
+- Sensitive-data detection and free-text prompt-injection protections are limited to supported patterns and policy checks. Use synthetic or sanitized inputs and independently review generated summaries and advice.
+- **Reused components.** The project uses pinned open-source libraries, the AWS prebuilt scikit-learn container and managed services, and upstream GitHub Actions for checkout, Python setup, and AWS credentials. **Project-specific work.** The repository history records the synthetic dataset generator, classifier and gate, pipeline and serving adapter, deployment script, API, handover safety checks, and tests. This describes the checked-in implementation without assigning individual authorship.

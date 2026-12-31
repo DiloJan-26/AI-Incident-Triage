@@ -1,0 +1,29 @@
+[
+    {
+        "Step": "RegisterCandidate",
+        "Status": "Succeeded",
+        "Metadata": {
+            "RegisterModel": {
+                "Arn": "arn:aws:sagemaker:ap-south-1:[AWS_ACCOUNT_ID]:model-package/AIIncidentTriage/2"
+            }
+        }
+    },
+    {
+        "Step": "QualityGate",
+        "Status": "Succeeded",
+        "Metadata": {
+            "Condition": {
+                "Outcome": "True"
+            }
+        }
+    },
+    {
+        "Step": "TrainEvaluate",
+        "Status": "Succeeded",
+        "Metadata": {
+            "ProcessingJob": {
+                "Arn": "arn:aws:sagemaker:ap-south-1:[AWS_ACCOUNT_ID]:processing-job/pipelines-i5m0n1om89z8-TrainEvaluate-Z2FyhiKFaW"
+            }
+        }
+    }
+]

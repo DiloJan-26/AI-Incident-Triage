@@ -1,0 +1,2 @@
+{"category":"Security","confidence":0.5892084878812055,"handover":{"summary":"Multiple failed login attempts triggered an intrusion detection alert.","potential_impact":"Potential impact unknown. Further investigation required.","responsible_team":"Security operations","recommended_actions":["Review authentication and security alerts.","Ask the security team to assess the reported activity."],"evidence_needed":["Collect alert identifiers and timestamps.","Collect relevant authentication event metadata."]}}
+HTTP Status: 200

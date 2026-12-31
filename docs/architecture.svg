@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="790" viewBox="0 0 1480 790" role="img" aria-labelledby="title description">
+<title id="title">AI Incident Triage architecture</title>
+<desc id="description">Model release through an evaluation gate, approval, and OIDC connects to runtime classification, Bedrock, and handover safety checks.</desc>
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#456178"/></marker>
+<marker id="shared" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#0b6686"/></marker>
+</defs>
+<rect x="0" y="0" width="1480" height="790" rx="0" fill="#f3f7fa" stroke="none"/>
+<text x="40" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="35" font-weight="700" fill="#16324a" text-anchor="start">AI Incident Triage</text>
+<text x="42" y="83" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#47667e" text-anchor="start">Model release and runtime handover</text>
+<rect x="820" y="64" width="14" height="14" rx="3" fill="#edf2f8" stroke="#69829a"/>
+<text x="841" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="550" fill="#16324a" text-anchor="start">Local application</text>
+<rect x="971" y="64" width="14" height="14" rx="3" fill="#e6f5f5" stroke="#488987"/>
+<text x="992" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="550" fill="#16324a" text-anchor="start">AWS cloud</text>
+<rect x="1122" y="64" width="14" height="14" rx="3" fill="#efeafb" stroke="#876db2"/>
+<text x="1143" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="550" fill="#16324a" text-anchor="start">GitHub Actions</text>
+<rect x="1273" y="64" width="14" height="14" rx="3" fill="#fff3db" stroke="#a87027"/>
+<text x="1294" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="550" fill="#16324a" text-anchor="start">Validation</text>
+<rect x="30" y="116" width="1420" height="250" rx="15" fill="#ffffff" stroke="#c9d8e2"/>
+<text x="50" y="153" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#16324a" text-anchor="start">Model development and release</text>
+<text x="50" y="179" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#47667e" text-anchor="start">SageMaker Pipeline uses versioned inputs and registers candidates only after both evaluation thresholds pass.</text>
+<rect x="50" y="204" width="125" height="79" rx="10" fill="#edf2f8" stroke="#69829a"/>
+<text x="112.5" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Synthetic dataset</text>
+<text x="112.5" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Scenario-based split</text>
+<rect x="193" y="204" width="115" height="79" rx="10" fill="#e6f5f5" stroke="#488987"/>
+<text x="250.5" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">S3</text>
+<text x="250.5" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Dataset and code</text>
+<rect x="326" y="204" width="137" height="79" rx="10" fill="#e6f5f5" stroke="#488987"/>
+<text x="394.5" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">SageMaker Pipeline</text>
+<text x="394.5" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">TrainEvaluate job</text>
+<rect x="481" y="204" width="130" height="79" rx="10" fill="#e6f5f5" stroke="#488987"/>
+<text x="546.0" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Processing</text>
+<text x="546.0" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Fit, evaluate, package</text>
+<rect x="629" y="204" width="150" height="79" rx="10" fill="#fff3db" stroke="#a87027"/>
+<text x="704.0" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Quality gate</text>
+<text x="704.0" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Accuracy and macro F1</text>
+<text x="704.0" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Both ≥ 0.85</text>
+<rect x="797" y="204" width="145" height="79" rx="10" fill="#e6f5f5" stroke="#488987"/>
+<text x="869.5" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Model Registry</text>
+<text x="869.5" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Pending manual</text>
+<text x="869.5" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">approval</text>
+<rect x="960" y="204" width="129" height="79" rx="10" fill="#fff3db" stroke="#a87027"/>
+<text x="1024.5" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Manual approval</text>
+<text x="1024.5" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Select approved</text>
+<text x="1024.5" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">package version</text>
+<rect x="1107" y="204" width="149" height="79" rx="10" fill="#efeafb" stroke="#876db2"/>
+<text x="1181.5" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">GitHub Actions</text>
+<text x="1181.5" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Manual deployment</text>
+<text x="1181.5" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">OIDC → AWS STS</text>
+<rect x="1274" y="204" width="156" height="79" rx="10" fill="#e6f5f5" stroke="#488987"/>
+<text x="1352.0" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Serverless endpoint</text>
+<text x="1352.0" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">2,048 MB memory</text>
+<text x="1352.0" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Concurrency 1</text>
+<path d="M175 244 H190" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M308 244 H323" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M463 244 H478" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M611 244 H626" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M779 244 H794" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M942 244 H957" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M1089 244 H1104" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M1256 244 H1271" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M704 283 V305" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<rect x="617" y="309" width="174" height="34" rx="8" fill="#fbeceb" stroke="#b9655d"/>
+<text x="704" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="650" fill="#16324a" text-anchor="middle">Reject · no model package</text>
+<text x="797" y="198" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="650" fill="#3d685e" text-anchor="start">Pass</text>
+<rect x="30" y="419" width="1420" height="329" rx="15" fill="#ffffff" stroke="#c9d8e2"/>
+<text x="50" y="457" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#16324a" text-anchor="start">Runtime inference and handover</text>
+<text x="50" y="482" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#47667e" text-anchor="start">FastAPI signs AWS Runtime requests through the boto3 credential chain. Health checks stay local.</text>
+<rect x="52" y="537" width="134" height="79" rx="10" fill="#edf2f8" stroke="#69829a"/>
+<text x="119.0" y="567" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Operator</text>
+<text x="119.0" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Synthetic description</text>
+<rect x="208" y="537" width="140" height="79" rx="10" fill="#edf2f8" stroke="#69829a"/>
+<text x="278.0" y="567" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">FastAPI</text>
+<text x="278.0" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">/classify or /triage</text>
+<rect x="370" y="537" width="175" height="79" rx="10" fill="#fff3db" stroke="#a87027"/>
+<text x="457.5" y="567" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Input safety</text>
+<text x="457.5" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Validate request and</text>
+<text x="457.5" y="603" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">check sensitive patterns</text>
+<rect x="567" y="537" width="180" height="79" rx="10" fill="#e6f5f5" stroke="#488987"/>
+<text x="657.0" y="567" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">SageMaker Runtime</text>
+<text x="657.0" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Category and confidence</text>
+<rect x="769" y="537" width="156" height="79" rx="10" fill="#e6f5f5" stroke="#488987"/>
+<text x="847.0" y="567" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Bedrock Converse</text>
+<text x="847.0" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Nova Micro APAC</text>
+<rect x="947" y="537" width="195" height="79" rx="10" fill="#fff3db" stroke="#a87027"/>
+<text x="1044.5" y="567" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Output safety</text>
+<text x="1044.5" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Validate JSON schema</text>
+<text x="1044.5" y="603" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">and category policy</text>
+<rect x="1164" y="537" width="210" height="79" rx="10" fill="#edf2f8" stroke="#69829a"/>
+<text x="1269.0" y="567" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="650" fill="#16324a" text-anchor="middle">Incident handover</text>
+<text x="1269.0" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">Prediction and advisory</text>
+<text x="1269.0" y="603" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#364f64" text-anchor="middle">handover for review</text>
+<path d="M186 577 H205" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M348 577 H367" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M545 577 H564" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M747 577 H766" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M925 577 H944" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<path d="M1142 577 H1161" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<text x="759" y="530" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#24638a" text-anchor="start">Triage only</text>
+<path d="M1352 283 V390 H731 V531" fill="none" stroke="#0b6686" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#shared)"/>
+<rect x="895" y="376" width="235" height="27" rx="5" fill="#f3f7fa" stroke="none"/>
+<text x="1012" y="394" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0b6686" text-anchor="middle">Same deployed serverless endpoint</text>
+<path d="M458.0 616 V642" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<rect x="371" y="645" width="174" height="36" rx="8" fill="#fbeceb" stroke="#b9655d"/>
+<text x="458.0" y="667" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="650" fill="#16324a" text-anchor="middle">Rejected input · HTTP 422</text>
+<path d="M657.5 616 V642" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<rect x="568" y="645" width="179" height="36" rx="8" fill="#edf2f8" stroke="#69829a"/>
+<text x="657.5" y="667" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="650" fill="#16324a" text-anchor="middle">/classify · prediction only</text>
+<path d="M1045.0 616 V642" fill="none" stroke="#456178" stroke-width="1.8"  marker-end="url(#arrow)"/>
+<rect x="948" y="645" width="194" height="36" rx="8" fill="#fbeceb" stroke="#b9655d"/>
+<text x="1045.0" y="667" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="650" fill="#16324a" text-anchor="middle">Unusable output · HTTP 502</text>
+<text x="52" y="720" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#47667e" text-anchor="start">A classification failure skips Bedrock. Dependency unavailability returns 503 and upstream timeout returns 504.</text>
+</svg>

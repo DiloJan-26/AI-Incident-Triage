@@ -1,0 +1,6 @@
+Testing /classify
+{"detail":"Send a JSON object with nonblank text of at most 4000 characters and omit sensitive values."}
+HTTP Status: 422
+Testing /triage
+{"detail":"Send a JSON object with nonblank text of at most 4000 characters and omit sensitive values."}
+HTTP Status: 422

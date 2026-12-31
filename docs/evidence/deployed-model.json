@@ -1,0 +1,4 @@
+{
+    "Model": "ai-incident-triage-endpoint-v3-model",
+    "RegisteredPackage": "arn:aws:sagemaker:ap-south-1:[AWS_ACCOUNT_ID]:model-package/AIIncidentTriage/3"
+}

@@ -1,0 +1,9 @@
+[
+    {
+        "Model": "ai-incident-triage-endpoint-v3-model",
+        "Serverless": {
+            "MemorySizeInMB": 2048,
+            "MaxConcurrency": 1
+        }
+    }
+]

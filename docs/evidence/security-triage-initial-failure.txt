@@ -1,0 +1,2 @@
+{"detail":"The model did not return a valid classification."}
+HTTP Status: 502

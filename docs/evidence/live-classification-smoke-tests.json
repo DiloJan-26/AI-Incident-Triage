@@ -1,0 +1,38 @@
+[
+  {
+    "expected": "Application",
+    "input": "The web application returns HTTP 500 errors after the latest deployment.",
+    "prediction": {
+      "category": "Application",
+      "confidence": 0.40081726389592776
+    },
+    "matched": true
+  },
+  {
+    "expected": "Database",
+    "input": "SQL queries scan every row after an index change.",
+    "prediction": {
+      "category": "Database",
+      "confidence": 0.5408920060820273
+    },
+    "matched": true
+  },
+  {
+    "expected": "Network",
+    "input": "Packet loss and high latency are disrupting network connectivity.",
+    "prediction": {
+      "category": "Network",
+      "confidence": 0.6382888057025715
+    },
+    "matched": true
+  },
+  {
+    "expected": "Security",
+    "input": "Multiple failed login attempts triggered an intrusion detection alert.",
+    "prediction": {
+      "category": "Security",
+      "confidence": 0.5892084878812055
+    },
+    "matched": true
+  }
+]

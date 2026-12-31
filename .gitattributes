@@ -2,3 +2,6 @@
 /data/synthetic_incidents.csv text eol=lf
 /evidence/local_model_evaluation.json text eol=lf
 /evidence/local_rejected_model_evaluation.json text eol=lf
+
+# Preserve the supplied cloud evidence bytes across Git checkouts.
+/docs/evidence/* -text

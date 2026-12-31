@@ -1,0 +1,9 @@
+{
+    "Text": "Bedrock access confirmed.",
+    "StopReason": "end_turn",
+    "Usage": {
+        "inputTokens": 9,
+        "outputTokens": 6,
+        "totalTokens": 15
+    }
+}

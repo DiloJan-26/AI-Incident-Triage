@@ -1,0 +1,2 @@
+{"category":"Database","confidence":0.5408920060820273,"handover":{"summary":"An index change has led to SQL queries scanning every row.","potential_impact":"Potential impact on database performance is unknown.","responsible_team":"Database operations","recommended_actions":["Ask the database team to review active lock waits.","Review database performance metrics."],"evidence_needed":["Collect timestamps and lock-wait logs.","Collect query timing metrics."]}}
+HTTP Status: 200

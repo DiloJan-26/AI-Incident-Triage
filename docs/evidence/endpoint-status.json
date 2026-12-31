@@ -1,0 +1,5 @@
+{
+    "Name": "ai-incident-triage-endpoint",
+    "Status": "InService",
+    "Config": "ai-incident-triage-endpoint-v3-config"
+}

@@ -12,7 +12,8 @@ The [architecture diagram](docs/architecture.md) shows two workflows. A SageMake
 | [`pipelines/`](pipelines/) | Offline builder for the native SageMaker pipeline definition. |
 | [`scripts/`](scripts/) and [workflows](.github/workflows/) | Exact-version deployment script, CI, and separate manual deployment. |
 | [`app/`](app/) and [`tests/`](tests/) | FastAPI service, inference clients, safety rules, and regression tests. |
-| [`evidence/`](evidence/) and [`docs/`](docs/) | Local evaluations, cloud captures, and assessment documentation. |
+| [`evidence/`](evidence/) | All 17 evidence files, including local evaluations and cloud and API captures. |
+| [`docs/`](docs/) | Architecture, evidence index, and technical decision note. |
 
 ## Local setup and tests
 
@@ -73,7 +74,7 @@ foreach ($candidate in 'logistic','dummy') {
 }
 ```
 
-The cloud pipeline runs `TrainEvaluate` on one `ml.t3.medium` Processing instance with a 10-minute limit. `QualityGate` reads the evaluation JSON. Accuracy and macro F1 must both reach **0.85** to register a candidate as `PendingManualApproval`. The rejection branch creates no package. Logistic regression scored **1.00 accuracy / 1.00 macro F1** on the synthetic split. The local dummy failure test scored **0.25 / 0.10** and rejected the candidate. [Cloud evaluation](docs/evidence/model-v2-evaluation.json) · [Local dummy rejection](evidence/local_rejected_model_evaluation.json)
+The cloud pipeline runs `TrainEvaluate` on one `ml.t3.medium` Processing instance with a 10-minute limit. `QualityGate` reads the evaluation JSON. Accuracy and macro F1 must both reach **0.85** to register a candidate as `PendingManualApproval`. The rejection branch creates no package. Logistic regression scored **1.00 accuracy / 1.00 macro F1** on the synthetic split. The local dummy failure test scored **0.25 / 0.10** and rejected the candidate. [Cloud evaluation](evidence/model-v2-evaluation.json) · [Local dummy rejection](evidence/local_rejected_model_evaluation.json)
 
 Generate the definition offline with placeholder values. For an authorized cloud run, substitute your regional S3 bucket, SageMaker execution role, and registry group. Stage the dataset under `<prefix>/data/synthetic_incidents.csv` and the three files `processing_entrypoint.py`, `train_evaluate.py`, and `inference.py` under `<prefix>/code/`. Set `CandidateType` to `dummy` to exercise the rejection branch. The builder writes `artifacts/pipeline-definition.json` by default.
 
@@ -86,8 +87,8 @@ Generate the definition offline with placeholder values. For an authorized cloud
 The deployment job is manually dispatched from `main` with an exact model version. It requires `Completed` and `Approved` registry metadata, serializes deployments, and verifies the active endpoint configuration and model package association. GitHub Actions assumes a scoped AWS role through OIDC, with audience `sts.amazonaws.com` and subject `repo:OWNER/REPO:ref:refs/heads/main`. Configure `AWS_DEPLOY_ROLE_ARN` and `SAGEMAKER_EXECUTION_ROLE_ARN` in GitHub Actions secrets and scope `iam:PassRole` to the execution role. The execution role needs the appropriate artifact and image access. [Deployment workflow](.github/workflows/deploy-model.yml) · [OIDC setup](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
 
 - V1 and V2 failed live inference container startup. The recorded automated pipeline registered V2 after it passed the quality gate.
-- V3 reused the V2 quality-gated model artifact with corrected serving settings (`PIP_BREAK_SYSTEM_PACKAGES` and `PYTHONPATH`). V3 was manually approved and deployed using the separate workflow. The cloud pipeline definition was updated afterward. [Pipeline execution](docs/evidence/pipeline-execution.json) · [V3 approval](docs/evidence/approved-model-v3.json) · [Deployment run](https://github.com/DiloJan-26/AI-Incident-Triage/actions/runs/52913549593)
-- The captured V3 endpoint was `InService` with **2,048 MB** memory and **concurrency 1**. Four live synthetic smoke cases matched their expected classes. [Endpoint configuration](docs/evidence/endpoint-config.json) · [Endpoint status](docs/evidence/endpoint-status.json) · [Live smoke checks](docs/evidence/live-classification-smoke-tests.json)
+- V3 reused the V2 quality-gated model artifact with corrected serving settings (`PIP_BREAK_SYSTEM_PACKAGES` and `PYTHONPATH`). V3 was manually approved and deployed using the separate workflow. The cloud pipeline definition was updated afterward. [Pipeline execution](evidence/pipeline-execution.json) · [V3 approval](evidence/approved-model-v3.json) · [Deployment run](https://github.com/DiloJan-26/AI-Incident-Triage/actions/runs/52913549593)
+- The captured V3 endpoint was `InService` with **2,048 MB** memory and **concurrency 1**. Four live synthetic smoke cases matched their expected classes. [Endpoint configuration](evidence/endpoint-config.json) · [Endpoint status](evidence/endpoint-status.json) · [Live smoke checks](evidence/live-classification-smoke-tests.json)
 
 ## Rollback and cleanup
 

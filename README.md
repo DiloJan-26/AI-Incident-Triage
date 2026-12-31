@@ -69,6 +69,18 @@ In GitHub Actions, select **Deploy approved model**, choose **Run workflow** on 
 
 The deployment reports success after SageMaker shows the endpoint as `InService` with the selected configuration. The script follows that configuration to its model and checks that the model metadata explicitly names the selected package ARN. For rollback, run the same workflow with a previous version that is still approved. Verify the active endpoint configuration in the workflow result and send a synthetic JSON request to check inference behavior.
 
+## Run the FastAPI service locally
+
+Set the app's environment variables from `.env.example` and start Uvicorn from the repository root. Classification uses the standard boto3 credential chain. Use an AWS profile or role with `sagemaker:InvokeEndpoint` permission on the configured endpoint. [AWS inference API](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_runtime_InvokeEndpoint.html)
+
+```powershell
+$env:AWS_REGION = 'ap-south-1'
+$env:SAGEMAKER_ENDPOINT_NAME = 'ai-incident-triage-endpoint'
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+`GET /health` returns `{"status":"ok"}` and checks only the application process. `POST /classify` accepts `{"text":"SQL queries stall while the invoice rows are locked."}` and returns `category` and `confidence`. Send JSON with a nonblank description of at most 4,000 characters. A classification request calls the configured endpoint once.
+
 ## Current status
 
-The SageMaker pipeline registered model version 1 in `AIIncidentTriage`. The manual deployment workflow and its tests are implemented locally. Endpoint deployment and rollback are unverified.
+The FastAPI service is implemented and tested locally with mocked SageMaker Runtime responses. The manual deployment workflow manages the existing SageMaker endpoint separately.

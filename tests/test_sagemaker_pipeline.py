@@ -106,7 +106,7 @@ def test_registration_is_conditional(definition):
         ]}
 
 
-def test_registered_inference_environment_allows_startup_install(definition):
+def test_registered_inference_environment_supports_startup(definition):
     _, gate = definition["Steps"]
     register, = gate["Arguments"]["IfSteps"]
     container, = register["Arguments"]["InferenceSpecification"]["Containers"]
@@ -115,6 +115,7 @@ def test_registered_inference_environment_allows_startup_install(definition):
         "SAGEMAKER_SUBMIT_DIRECTORY": "/opt/ml/model/code",
         "SAGEMAKER_REGION": "ap-south-1",
         "PIP_BREAK_SYSTEM_PACKAGES": "1",
+        "PYTHONPATH": "/opt/ml/model/code:/opt/ml/code",
     }
 
 
